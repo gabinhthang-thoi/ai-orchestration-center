@@ -316,6 +316,37 @@
       </div>
     </header>
 
+    <!-- Quick Launch Strip (Claude / Antigravity / GitHub) -->
+    <section aria-label="Mở nhanh công cụ AI" class="surface-card rounded-xl px-3.5 py-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-[var(--muted-foreground)] mr-0.5">Mở nhanh:</span>
+        <a id="ql-claude" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full" style="background-color: var(--warning);"></span>
+          <span>Claude</span>
+        </a>
+        <a id="ql-antigravity" href="https://antigravity.google" target="_blank" rel="noopener noreferrer" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full" style="background-color: var(--primary);"></span>
+          <span>Antigravity</span>
+        </a>
+        <a id="ql-github-repo" href="https://github.com/gabinhthang-thoi/ai-orchestration-center" target="_blank" rel="noopener noreferrer" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full" style="background-color: var(--foreground);"></span>
+          <span>GitHub Repo</span>
+        </a>
+        <a id="ql-github-issues" href="https://github.com/gabinhthang-thoi/ai-orchestration-center/issues" target="_blank" rel="noopener noreferrer" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full" style="background-color: var(--success);"></span>
+          <span>GitHub Issues</span>
+        </a>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-new-real-task" type="button" class="badge-primary hover:opacity-90 rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-opacity">
+          + Giao tác vụ thật (Claude / Antigravity)
+        </button>
+        <button id="btn-edit-quick-links" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium" title="Tùy chỉnh link Antigravity / Claude">
+          Cài link
+        </button>
+      </div>
+    </section>
+
     <!-- KPI Strip -->
     <section aria-label="Chỉ số vận hành" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
       <div class="surface-card rounded-xl px-3.5 sm:px-4 py-3 flex flex-col justify-between gap-1">
@@ -617,15 +648,30 @@
           <label for="nt-skills" class="block text-xs text-[var(--muted-foreground)] mb-1">Kỹ năng yêu cầu</label>
           <input id="nt-skills" type="text" placeholder="Ví dụ: Python, API, Tiếng Việt" class="input-control w-full rounded-lg px-3 py-2 text-xs sm:text-sm" />
         </div>
-        <div>
-          <label for="nt-source" class="block text-xs text-[var(--muted-foreground)] mb-1">Nguồn tiếp nhận</label>
-          <select id="nt-source" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
-            <option value="API">Webhook / API</option>
-            <option value="Chat">Kênh Chat / Ticket</option>
-            <option value="Schedule">Lịch trình tự động</option>
-            <option value="Manual">Nhập thủ công</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="nt-source" class="block text-xs text-[var(--muted-foreground)] mb-1">Nguồn tiếp nhận</label>
+            <select id="nt-source" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+              <option value="Manual">Nhập thủ công</option>
+              <option value="API">Webhook / API</option>
+              <option value="Chat">Kênh Chat / Ticket</option>
+              <option value="Schedule">Lịch trình tự động</option>
+            </select>
+          </div>
+          <div>
+            <label for="nt-target" class="block text-xs text-[var(--muted-foreground)] mb-1">Công cụ AI thực thi</label>
+            <select id="nt-target" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+              <option value="claude">Claude (claude.ai)</option>
+              <option value="antigravity">Antigravity</option>
+              <option value="both">Claude + Antigravity</option>
+              <option value="github">GitHub / Code</option>
+            </select>
+          </div>
         </div>
+        <label class="flex items-center gap-2 surface-subtle rounded-lg px-3 py-2 cursor-pointer text-xs">
+          <input id="nt-is-real" type="checkbox" class="rounded" />
+          <span><strong>Đánh dấu là tác vụ thật</strong> (không bị vòng lặp Mô phỏng tự chạy/ghi đè)</span>
+        </label>
         <div>
           <label for="nt-assign" class="block text-xs text-[var(--muted-foreground)] mb-1">Phân công ban đầu</label>
           <select id="nt-assign" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
@@ -634,8 +680,16 @@
           </select>
         </div>
         <div>
-          <label for="nt-desc" class="block text-xs text-[var(--muted-foreground)] mb-1">Mô tả chi tiết</label>
-          <textarea id="nt-desc" rows="2" placeholder="Yêu cầu đầu ra hoặc ràng buộc SLA..." class="input-control w-full rounded-lg px-3 py-2 text-xs sm:text-sm resize-none"></textarea>
+          <label for="nt-url" class="block text-xs text-[var(--muted-foreground)] mb-1">Link tài liệu / Issue / PR tham chiếu (tùy chọn)</label>
+          <input id="nt-url" type="url" placeholder="https://github.com/... hoặc https://claude.ai/..." class="input-control w-full rounded-lg px-3 py-2 text-xs sm:text-sm" />
+        </div>
+        <div>
+          <label for="nt-desc" class="block text-xs text-[var(--muted-foreground)] mb-1">Mô tả chi tiết / yêu cầu đầu ra</label>
+          <textarea id="nt-desc" rows="2" placeholder="Yêu cầu đầu ra, ngữ cảnh hoặc ràng buộc SLA..." class="input-control w-full rounded-lg px-3 py-2 text-xs sm:text-sm resize-none"></textarea>
+        </div>
+        <div>
+          <label for="nt-steps" class="block text-xs text-[var(--muted-foreground)] mb-1">Các bước kiểm tra (mỗi dòng 1 bước, tùy chọn)</label>
+          <textarea id="nt-steps" rows="2" placeholder="Đọc yêu cầu&#10;Thực hiện & kiểm thử&#10;Báo cáo kết quả" class="input-control w-full rounded-lg px-3 py-2 text-xs sm:text-sm resize-none"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="btn-cancel-new-task" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium">Hủy</button>
@@ -812,6 +866,33 @@
     </div>
   </div>
 
+  <!-- Quick Links Settings Modal -->
+  <div id="modal-quick-links" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4" style="background-color: color-mix(in srgb, var(--foreground) 45%, transparent);">
+    <div class="surface-card w-full max-w-md rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+        <h2 class="text-base font-semibold">Tùy chỉnh link mở nhanh</h2>
+        <button id="btn-close-quick-links" type="button" class="btn-secondary rounded-lg px-2.5 py-1 text-xs">Đóng</button>
+      </div>
+      <form id="form-quick-links" class="space-y-3 text-xs">
+        <div>
+          <label for="cfg-claude-url" class="block text-[var(--muted-foreground)] mb-1">Link Claude (chat mới hoặc Claude Project)</label>
+          <input id="cfg-claude-url" type="url" placeholder="https://claude.ai/new" class="input-control w-full rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label for="cfg-antigravity-url" class="block text-[var(--muted-foreground)] mb-1">Link Antigravity (trang chủ hoặc Project URL)</label>
+          <input id="cfg-antigravity-url" type="url" placeholder="https://antigravity.google" class="input-control w-full rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <p class="text-[11px] text-[var(--muted-foreground)]">
+          Link <strong>GitHub Repo</strong> và <strong>GitHub Issues</strong> tự động lấy từ ô <em>Repository (owner/repo)</em> trong mục <strong>Đồng bộ &amp; Chia sẻ</strong>. Cài đặt chỉ lưu trên trình duyệt này.
+        </p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="btn-reset-quick-links" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">Mặc định</button>
+          <button type="submit" class="btn-primary rounded-lg px-3.5 py-1.5 text-xs font-medium">Lưu link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Stack -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
 
@@ -848,6 +929,113 @@
         round_robin: 'Xoay vòng đều (Round-Robin)',
         highest_accuracy: 'Độ chính xác cao nhất'
       };
+
+      const TARGET_TOOL_LABEL = {
+        claude: 'Claude',
+        antigravity: 'Antigravity',
+        both: 'Claude + Antigravity',
+        github: 'GitHub / Code'
+      };
+
+      const QUICK_LINKS_KEY = 'agent_orchestration_quick_links_v1';
+      const DEFAULT_QUICK_LINKS = {
+        claudeUrl: 'https://claude.ai/new',
+        antigravityUrl: 'https://antigravity.google'
+      };
+
+      function safeHttpUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return '';
+      }
+
+      function getQuickLinks() {
+        try {
+          const raw = localStorage.getItem(QUICK_LINKS_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return {
+            claudeUrl: safeHttpUrl(parsed.claudeUrl) || DEFAULT_QUICK_LINKS.claudeUrl,
+            antigravityUrl: safeHttpUrl(parsed.antigravityUrl) || DEFAULT_QUICK_LINKS.antigravityUrl
+          };
+        } catch (err) {
+          return { ...DEFAULT_QUICK_LINKS };
+        }
+      }
+
+      function getConfiguredRepoSlug() {
+        try {
+          const el = document.getElementById('gh-repo');
+          const fromInput = el ? el.value.trim() : '';
+          if (fromInput && fromInput.includes('/')) {
+            return fromInput.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+          }
+          const raw = localStorage.getItem('agent_orchestration_github_cfg_v1');
+          const cfg = raw ? JSON.parse(raw) : {};
+          if (cfg.repo && cfg.repo.includes('/')) return cfg.repo;
+          const host = window.location.hostname || '';
+          if (host.endsWith('.github.io')) {
+            const owner = host.slice(0, -'.github.io'.length);
+            const parts = window.location.pathname.split('/').filter(Boolean);
+            if (owner && parts.length > 0) return `${owner}/${parts[0]}`;
+          }
+        } catch (err) {}
+        return 'gabinhthang-thoi/ai-orchestration-center';
+      }
+
+      function updateQuickLaunchLinks() {
+        const links = getQuickLinks();
+        const repoSlug = getConfiguredRepoSlug();
+        const qlClaude = document.getElementById('ql-claude');
+        const qlAgy = document.getElementById('ql-antigravity');
+        const qlRepo = document.getElementById('ql-github-repo');
+        const qlIssues = document.getElementById('ql-github-issues');
+        if (qlClaude) qlClaude.href = links.claudeUrl;
+        if (qlAgy) qlAgy.href = links.antigravityUrl;
+        if (qlRepo) qlRepo.href = `https://github.com/${repoSlug}`;
+        if (qlIssues) qlIssues.href = `https://github.com/${repoSlug}/issues`;
+      }
+
+      async function copyTextToClipboard(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            ta.remove();
+            return ok;
+          } catch (e2) {
+            return false;
+          }
+        }
+      }
+
+      function generateTaskPrompt(task, agent) {
+        const pm = PRIORITY_META[task.priority];
+        const cm = CATEGORY_META[task.category];
+        const steps = Array.isArray(task.steps) && task.steps.length
+          ? task.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')
+          : '1. Phân tích yêu cầu\n2. Thực hiện giải pháp\n3. Kiểm thử & báo cáo ngắn gọn';
+        const lines = [
+          `# Tác vụ: [${task.id}] ${task.title}`,
+          `- Loại: ${cm ? cm.label : task.category} | Ưu tiên: ${pm ? pm.label : task.priority}`,
+          `- Đích AI: ${TARGET_TOOL_LABEL[task.targetTool] || 'Claude / Antigravity'}`,
+          agent ? `- Vai trò phụ trách: ${agent.name} (${agent.role} — nhóm ${agent.pool})` : '- Vai trò phụ trách: Chưa phân công (hãy đề xuất cách triển khai tối ưu)',
+          `- Kỹ năng liên quan: ${(task.skills || []).join(', ') || 'Tổng quát'}`
+        ];
+        if (safeHttpUrl(task.refUrl)) lines.push(`- Tài liệu / Link tham chiếu: ${safeHttpUrl(task.refUrl)}`);
+        lines.push('', '## Yêu cầu chi tiết', task.desc || 'Không có mô tả bổ sung.');
+        lines.push('', '## Các bước cần thực hiện', steps);
+        lines.push('', '## Đầu ra mong muốn', '- Thực hiện rõ ràng, ngắn gọn bằng tiếng Việt.', '- Liệt kê thay đổi/kết quả chính và bước kiểm chứng.');
+        return lines.join('\n');
+      }
 
       const state = {
         activeTab: 'dispatch',
@@ -1422,6 +1610,8 @@
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                     <span class="font-mono text-xs text-[var(--muted-foreground)] tabular-nums">${esc(t.id)}</span>
+                    ${t.isReal ? `<span class="badge-success text-[11px] px-1.5 py-0.5 rounded-full font-medium">Thật</span>` : ''}
+                    ${t.targetTool ? `<span class="badge-chart-2 text-[11px] px-1.5 py-0.5 rounded-full font-medium">${esc(TARGET_TOOL_LABEL[t.targetTool] || t.targetTool)}</span>` : ''}
                     <span class="text-xs text-[var(--muted-foreground)]">· ${esc(cm.label)}</span>
                   </div>
                   <span class="sm:hidden ${sm.badge} text-xs px-2 py-0.5 rounded-full font-medium shrink-0 whitespace-nowrap">${esc(sm.label)}</span>
@@ -1430,6 +1620,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
                   <span class="sm:hidden ${pm.badge} text-xs px-1.5 py-0.5 rounded-md font-medium">${esc(pm.label)}</span>
                   ${t.skills.slice(0, 3).map(s => `<span class="badge-neutral text-xs px-1.5 py-0.5 rounded-md">${esc(s)}</span>`).join('')}
+                  ${t.resultUrl ? `<span class="badge-primary text-[11px] px-1.5 py-0.5 rounded-md">Có kết quả</span>` : ''}
                 </div>
                 ${progressBar}
                 <div class="sm:hidden mt-2.5 flex items-center gap-2" data-stop-row="true">
@@ -1528,6 +1719,39 @@
               </div>
             </div>
 
+            ${(task.isReal || task.targetTool || safeHttpUrl(task.refUrl)) ? `
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                ${task.isReal ? `<span class="badge-success px-2 py-0.5 rounded-full font-medium">Tác vụ thật</span>` : ''}
+                ${task.targetTool ? `<span class="badge-chart-2 px-2 py-0.5 rounded-full font-medium">Đích: ${esc(TARGET_TOOL_LABEL[task.targetTool] || task.targetTool)}</span>` : ''}
+                ${safeHttpUrl(task.refUrl) ? `<a href="${esc(safeHttpUrl(task.refUrl))}" target="_blank" rel="noopener noreferrer" class="badge-primary px-2 py-0.5 rounded-full font-medium hover:opacity-85">Mở tài liệu tham chiếu ↗</a>` : ''}
+              </div>
+            ` : ''}
+
+            <!-- 1-Click AI Handoff -->
+            <div class="surface-subtle rounded-xl p-3 space-y-2 border border-[var(--border)]">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Gửi sang Claude / Antigravity</h3>
+                <span class="text-[11px] text-[var(--muted-foreground)]">Tự tạo prompt chuẩn</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" class="btn-handoff-claude btn-primary rounded-lg px-2.5 py-1.5 text-xs font-medium flex items-center justify-center gap-1" data-task-id="${task.id}">
+                  <span>Gửi sang Claude ↗</span>
+                </button>
+                <button type="button" class="btn-handoff-antigravity btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium flex items-center justify-center gap-1" data-task-id="${task.id}">
+                  <span>Mở Antigravity ↗</span>
+                </button>
+                <button type="button" class="btn-handoff-copy btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium" data-task-id="${task.id}">
+                  Sao chép Prompt
+                </button>
+                <button type="button" class="btn-handoff-issue btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium" data-task-id="${task.id}">
+                  Tạo GitHub Issue ↗
+                </button>
+              </div>
+              <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
+                Khi bấm gửi, prompt đầy đủ ngữ cảnh được <strong>copy sẵn vào clipboard</strong> — chỉ cần nhấn <code class="px-1 rounded bg-[var(--secondary)]">Ctrl+V</code> trên Claude hoặc Antigravity.
+              </p>
+            </div>
+
             <div class="surface-subtle rounded-lg p-2.5 text-xs space-y-1">
               <div class="font-medium text-[var(--foreground)]">Lý do định tuyến hiện tại</div>
               <div class="text-[var(--muted-foreground)]">${esc(task.routeReason)}</div>
@@ -1553,6 +1777,19 @@
               </div>
               <button type="button" class="btn-apply-override btn-secondary w-full rounded-lg py-1.5 text-xs font-medium" data-prefix="${isMobile ? 'm-' : 'd-'}" data-task-id="${task.id}" ${task.status === 'completed' ? 'disabled' : ''}>
                 Áp dụng chuyển giao thủ công
+              </button>
+            </div>
+
+            <!-- Real Output / Result Tracking -->
+            <div class="space-y-2 border-t border-[var(--border)] pt-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Kết quả / Link đầu ra thật</h3>
+                ${safeHttpUrl(task.resultUrl) ? `<a href="${esc(safeHttpUrl(task.resultUrl))}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium hover:underline" style="color: var(--primary);">Mở kết quả ↗</a>` : ''}
+              </div>
+              <input id="${isMobile ? 'm-' : 'd-'}result-url" type="url" value="${esc(task.resultUrl || '')}" placeholder="Dán link PR, commit, Claude chat hoặc Google Doc..." class="input-control w-full rounded-lg px-2.5 py-1.5 text-xs" />
+              <textarea id="${isMobile ? 'm-' : 'd-'}result-note" rows="2" placeholder="Tóm tắt ngắn kết quả để các tài khoản khác nắm được..." class="input-control w-full rounded-lg px-2.5 py-1.5 text-xs resize-y">${esc(task.resultNote || '')}</textarea>
+              <button type="button" class="btn-save-result btn-secondary w-full rounded-lg py-1.5 text-xs font-medium" data-prefix="${isMobile ? 'm-' : 'd-'}" data-task-id="${task.id}">
+                Lưu kết quả bàn giao
               </button>
             </div>
 
@@ -1956,6 +2193,88 @@
             addLog('manual', `Mở lại ${task.id} và đưa vào hàng chờ.`);
           }
           renderAll();
+          return;
+        }
+        const handoffCopyBtn = e.target.closest('.btn-handoff-copy');
+        if (handoffCopyBtn) {
+          const task = state.tasks.find(t => t.id === handoffCopyBtn.dataset.taskId);
+          if (!task) return;
+          const ag = task.agentId ? getAgentById(task.agentId) : null;
+          copyTextToClipboard(generateTaskPrompt(task, ag)).then(ok => {
+            showToast(ok ? `Đã sao chép prompt cho ${task.id}` : 'Không sao chép tự động được — hãy kiểm tra quyền clipboard', ok ? 'success' : 'warning');
+          });
+          return;
+        }
+        const handoffClaudeBtn = e.target.closest('.btn-handoff-claude');
+        if (handoffClaudeBtn) {
+          const task = state.tasks.find(t => t.id === handoffClaudeBtn.dataset.taskId);
+          if (!task) return;
+          const ag = task.agentId ? getAgentById(task.agentId) : null;
+          const links = getQuickLinks();
+          copyTextToClipboard(generateTaskPrompt(task, ag)).then(ok => {
+            if (task.status === 'queued') {
+              task.status = 'running';
+              task.progress = Math.max(task.progress || 0, 10);
+              task.routeReason = `${task.routeReason ? task.routeReason + ' · ' : ''}Đã gửi prompt sang Claude.`;
+            }
+            addLog('manual', `Đã gửi prompt tác vụ ${task.id} sang Claude.`);
+            renderAll();
+            showToast(ok ? 'Đã copy prompt — dán (Ctrl+V) vào Claude!' : 'Đang mở Claude...', 'success');
+          });
+          window.open(links.claudeUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        const handoffAgyBtn = e.target.closest('.btn-handoff-antigravity');
+        if (handoffAgyBtn) {
+          const task = state.tasks.find(t => t.id === handoffAgyBtn.dataset.taskId);
+          if (!task) return;
+          const ag = task.agentId ? getAgentById(task.agentId) : null;
+          const links = getQuickLinks();
+          copyTextToClipboard(generateTaskPrompt(task, ag)).then(ok => {
+            if (task.status === 'queued') {
+              task.status = 'running';
+              task.progress = Math.max(task.progress || 0, 10);
+              task.routeReason = `${task.routeReason ? task.routeReason + ' · ' : ''}Đã gửi prompt sang Antigravity.`;
+            }
+            addLog('manual', `Đã gửi prompt tác vụ ${task.id} sang Antigravity.`);
+            renderAll();
+            showToast(ok ? 'Đã copy prompt — dán (Ctrl+V) vào Antigravity!' : 'Đang mở Antigravity...', 'success');
+          });
+          window.open(links.antigravityUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        const handoffIssueBtn = e.target.closest('.btn-handoff-issue');
+        if (handoffIssueBtn) {
+          const task = state.tasks.find(t => t.id === handoffIssueBtn.dataset.taskId);
+          if (!task) return;
+          const ag = task.agentId ? getAgentById(task.agentId) : null;
+          const repoSlug = getConfiguredRepoSlug();
+          const title = `[${task.id}] ${task.title}`;
+          const body = generateTaskPrompt(task, ag).slice(0, 4000);
+          const issueUrl = `https://github.com/${repoSlug}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+          addLog('manual', `Đã mở tạo GitHub Issue cho ${task.id} tại ${repoSlug}.`);
+          window.open(issueUrl, '_blank', 'noopener,noreferrer');
+          renderAll();
+          return;
+        }
+        const saveResultBtn = e.target.closest('.btn-save-result');
+        if (saveResultBtn) {
+          const prefix = saveResultBtn.dataset.prefix;
+          const task = state.tasks.find(t => t.id === saveResultBtn.dataset.taskId);
+          if (!task) return;
+          const urlVal = (document.getElementById(`${prefix}result-url`)?.value || '').trim();
+          const noteVal = (document.getElementById(`${prefix}result-note`)?.value || '').trim();
+          if (urlVal && !safeHttpUrl(urlVal)) {
+            showToast('Link kết quả phải bắt đầu bằng http:// hoặc https://', 'warning');
+            return;
+          }
+          task.resultUrl = urlVal;
+          task.resultNote = noteVal;
+          task.isReal = true;
+          addLog('manual', `Đã lưu kết quả bàn giao cho ${task.id}${urlVal ? ' (kèm link)' : ''}.`);
+          renderAll();
+          showToast(`Đã lưu kết quả cho ${task.id} (bấm Đẩy lên GitHub để chia sẻ)`, 'success');
+          return;
         }
       }
       document.getElementById('task-detail-content').addEventListener('click', handleDetailClick);
@@ -2063,6 +2382,16 @@
       document.getElementById('btn-close-new-task').addEventListener('click', closeNewTask);
       document.getElementById('btn-cancel-new-task').addEventListener('click', closeNewTask);
 
+      document.getElementById('btn-new-real-task').addEventListener('click', () => {
+        openNewTask();
+        const isRealEl = document.getElementById('nt-is-real');
+        const sourceEl = document.getElementById('nt-source');
+        const assignEl = document.getElementById('nt-assign');
+        if (isRealEl) isRealEl.checked = true;
+        if (sourceEl) sourceEl.value = 'Manual';
+        if (assignEl) assignEl.value = '__auto__';
+      });
+
       document.getElementById('form-new-task').addEventListener('submit', e => {
         e.preventDefault();
         const title = document.getElementById('nt-title').value.trim();
@@ -2072,16 +2401,31 @@
         const skillsRaw = document.getElementById('nt-skills').value.trim();
         const skills = skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : CATEGORY_META[category].defaultSkills.slice(0, 2);
         const source = document.getElementById('nt-source').value;
+        const targetTool = document.getElementById('nt-target').value || 'claude';
+        const isReal = !!document.getElementById('nt-is-real').checked;
+        const refUrlRaw = (document.getElementById('nt-url').value || '').trim();
+        if (refUrlRaw && !safeHttpUrl(refUrlRaw)) {
+          showToast('Link tham chiếu phải bắt đầu bằng http:// hoặc https://', 'warning');
+          return;
+        }
         const assignVal = document.getElementById('nt-assign').value;
         const desc = document.getElementById('nt-desc').value.trim() || 'Tác vụ mới được tạo từ trung tâm điều phối.';
+        const stepsRaw = (document.getElementById('nt-steps').value || '').trim();
+        const steps = stepsRaw
+          ? stepsRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+          : ['Tiếp nhận yêu cầu', 'Phân tích đầu vào', 'Thực thi xử lý', 'Xác minh kết quả'];
 
         const newTask = {
           id: `TSK-${state.nextTaskNum++}`,
           title, category, priority, status: 'queued', agentId: null,
-          skills, source, progress: 0, slaMin: priority === 'critical' ? 15 : 45, elapsedMin: 0,
+          skills, source, targetTool, isReal,
+          refUrl: refUrlRaw || '',
+          resultUrl: '',
+          resultNote: '',
+          progress: 0, slaMin: priority === 'critical' ? 15 : 45, elapsedMin: 0,
           desc,
           routeReason: 'Mới tiếp nhận.',
-          steps: ['Tiếp nhận yêu cầu', 'Phân tích đầu vào', 'Thực thi xử lý', 'Xác minh kết quả']
+          steps
         };
         state.tasks.unshift(newTask);
         state.selectedTaskId = newTask.id;
@@ -2139,6 +2483,7 @@
           closeNewTask();
           closeNewRule();
           closeSyncModal();
+          closeQuickLinksModal();
           document.getElementById('mobile-detail-modal').classList.add('hidden');
         }
       });
@@ -2157,9 +2502,9 @@
         if (!state.simRunning) return;
         let changed = false;
 
-        // Progress running tasks
+        // Progress running demo tasks only (never mutate real tasks)
         state.tasks.forEach(t => {
-          if (t.status === 'running') {
+          if (t.status === 'running' && !t.isReal) {
             const step = 6 + Math.floor(Math.random() * 9);
             t.progress = Math.min(100, t.progress + step);
             changed = true;
@@ -2172,9 +2517,9 @@
           }
         });
 
-        // Auto-route queued tasks if enabled
+        // Auto-route queued demo tasks if enabled
         if (state.autoRoute) {
-          const queued = state.tasks.filter(t => t.status === 'queued')
+          const queued = state.tasks.filter(t => t.status === 'queued' && !t.isReal)
             .sort((a, b) => PRIORITY_META[b.priority].weight - PRIORITY_META[a.priority].weight);
           if (queued.length > 0 && Math.random() < 0.65) {
             if (assignTaskAuto(queued[0], true)) changed = true;
@@ -2344,6 +2689,7 @@
         try {
           localStorage.setItem(GITHUB_CFG_KEY, JSON.stringify(cfg));
         } catch (err) {}
+        updateQuickLaunchLinks();
         return cfg;
       }
 
@@ -2652,9 +2998,52 @@
       document.getElementById('btn-gh-pull').addEventListener('click', pullFromGithub);
       document.getElementById('btn-gh-push').addEventListener('click', pushToGithub);
 
+      // ---------- Quick Links Settings Modal ----------
+      const quickLinksModal = document.getElementById('modal-quick-links');
+      function openQuickLinksModal() {
+        const links = getQuickLinks();
+        document.getElementById('cfg-claude-url').value = links.claudeUrl;
+        document.getElementById('cfg-antigravity-url').value = links.antigravityUrl;
+        quickLinksModal.classList.remove('hidden');
+      }
+      function closeQuickLinksModal() {
+        quickLinksModal.classList.add('hidden');
+      }
+      document.getElementById('btn-edit-quick-links').addEventListener('click', openQuickLinksModal);
+      document.getElementById('btn-close-quick-links').addEventListener('click', closeQuickLinksModal);
+      quickLinksModal.addEventListener('click', e => {
+        if (e.target === quickLinksModal) closeQuickLinksModal();
+      });
+      document.getElementById('btn-reset-quick-links').addEventListener('click', () => {
+        try { localStorage.removeItem(QUICK_LINKS_KEY); } catch (err) {}
+        document.getElementById('cfg-claude-url').value = DEFAULT_QUICK_LINKS.claudeUrl;
+        document.getElementById('cfg-antigravity-url').value = DEFAULT_QUICK_LINKS.antigravityUrl;
+        updateQuickLaunchLinks();
+        showToast('Đã khôi phục link mở nhanh mặc định', 'success');
+      });
+      document.getElementById('form-quick-links').addEventListener('submit', e => {
+        e.preventDefault();
+        const claudeUrl = document.getElementById('cfg-claude-url').value.trim();
+        const antigravityUrl = document.getElementById('cfg-antigravity-url').value.trim();
+        if ((claudeUrl && !safeHttpUrl(claudeUrl)) || (antigravityUrl && !safeHttpUrl(antigravityUrl))) {
+          showToast('Link phải bắt đầu bằng http:// hoặc https://', 'warning');
+          return;
+        }
+        try {
+          localStorage.setItem(QUICK_LINKS_KEY, JSON.stringify({
+            claudeUrl: claudeUrl || DEFAULT_QUICK_LINKS.claudeUrl,
+            antigravityUrl: antigravityUrl || DEFAULT_QUICK_LINKS.antigravityUrl
+          }));
+        } catch (err) {}
+        updateQuickLaunchLinks();
+        closeQuickLinksModal();
+        showToast('Đã lưu link mở nhanh trên trình duyệt này', 'success');
+      });
+
       // Initial hydrate & render
       const hadLocalState = loadState();
       loadGithubConfig();
+      updateQuickLaunchLinks();
       syncHeaderControls();
       renderAll();
       renderSyncStatus();
