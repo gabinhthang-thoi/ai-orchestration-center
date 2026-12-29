@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trung tâm Điều phối AI Agents & Workflows</title>
+  <meta name="description" content="Bảng điều khiển tương tác để điều phối, phân công và định tuyến tác vụ tự động hoặc thủ công cho đội ngũ AI Agents, hỗ trợ đồng bộ JSON và GitHub giữa nhiều tài khoản." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f7fb;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --content: #f8fafc;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-2: #7c3aed;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --background: #0b1120;
+        --foreground: #f1f5f9;
+        --card: #111827;
+        --card-border: #1e293b;
+        --content: #0f172a;
+        --border: #243247;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #e2e8f0;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-2: #a78bfa;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --card-border: #1e293b;
+      --content: #0f172a;
+      --border: #243247;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-2: #a78bfa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .surface-card {
+      background-color: var(--card);
+      border: 1px solid var(--card-border);
+    }
+
+    .surface-subtle {
+      background-color: var(--content);
+      border: 1px solid var(--border);
+    }
+
+    .badge-success {
+      background-color: color-mix(in srgb, var(--success) 14%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 28%, transparent);
+    }
+
+    .badge-warning {
+      background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
+    }
+
+    .badge-error {
+      background-color: color-mix(in srgb, var(--error) 14%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
+    }
+
+    .badge-primary {
+      background-color: color-mix(in srgb, var(--primary) 13%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+    }
+
+    .badge-neutral {
+      background-color: color-mix(in srgb, var(--muted-foreground) 12%, transparent);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+
+    .badge-chart-2 {
+      background-color: color-mix(in srgb, var(--chart-2) 14%, transparent);
+      color: var(--chart-2);
+      border: 1px solid color-mix(in srgb, var(--chart-2) 28%, transparent);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .input-control {
+      background-color: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input-control::placeholder { color: var(--placeholder); }
+    .input-control:focus { border-color: var(--primary); }
+
+    .tab-btn {
+      color: var(--muted-foreground);
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--foreground); }
+    .tab-btn.active {
+      color: var(--foreground);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .task-row {
+      transition: background-color 0.12s ease;
+      cursor: pointer;
+    }
+    .task-row:hover {
+      background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
+    }
+    .task-row.selected {
+      background-color: color-mix(in srgb, var(--primary) 9%, transparent);
+    }
+
+    .switch-track {
+      background-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+      transition: background-color 0.18s ease;
+    }
+    .switch-track.on {
+      background-color: var(--primary);
+    }
+    .switch-thumb {
+      background-color: var(--background);
+      transform: translateX(4px);
+      transition: transform 0.18s ease;
+    }
+    .switch-track.on .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    .toast-item {
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 12%, transparent);
+      animation: slideIn 0.2s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .live-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+
+    .flow-edge {
+      stroke-dasharray: 5 5;
+      animation: dashMove 1.4s linear infinite;
+    }
+    .flow-edge.paused {
+      animation: none;
+      opacity: 0.35;
+    }
+    @keyframes dashMove {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen">
+  <div id="app" class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4">
+
+    <!-- Header -->
+    <header class="surface-card rounded-xl px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-start justify-between gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background-color: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <circle cx="4" cy="6" r="2"></circle>
+              <circle cx="20" cy="6" r="2"></circle>
+              <circle cx="4" cy="18" r="2"></circle>
+              <circle cx="20" cy="18" r="2"></circle>
+              <line x1="6" y1="7" x2="9.5" y2="10"></line>
+              <line x1="18" y1="7" x2="14.5" y2="10"></line>
+              <line x1="6" y1="17" x2="9.5" y2="14"></line>
+              <line x1="18" y1="17" x2="14.5" y2="14"></line>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-lg font-semibold tracking-tight leading-snug">Trung tâm Điều phối AI</h1>
+            <p class="text-xs text-[var(--muted-foreground)] leading-snug flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span>Phân công &amp; định tuyến tác vụ</span>
+              <span id="sync-status-badge" class="badge-neutral inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium">Lưu cục bộ</span>
+            </p>
+          </div>
+        </div>
+        <button id="btn-new-task-mobile" type="button" class="btn-primary sm:hidden rounded-lg px-2.5 py-1.5 text-xs font-medium shrink-0 whitespace-nowrap">
+          + Tác vụ
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Auto-route toggle -->
+        <div class="flex items-center gap-2.5 surface-subtle rounded-lg px-3 py-1.5">
+          <span class="text-xs text-[var(--muted-foreground)]">Chế độ:</span>
+          <button id="toggle-autoroute" type="button" role="switch" aria-checked="true" class="flex items-center gap-2 cursor-pointer" title="Bật/tắt định tuyến tự động">
+            <span id="autoroute-label" class="text-xs font-semibold text-[var(--foreground)]">Tự động</span>
+            <span id="autoroute-track" class="switch-track on relative inline-flex h-5 w-9 items-center rounded-full shrink-0">
+              <span class="switch-thumb inline-block h-3.5 w-3.5 rounded-full"></span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Live simulation toggle -->
+        <button id="btn-toggle-sim" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium flex items-center gap-1.5">
+          <span id="sim-dot" class="w-2 h-2 rounded-full live-dot" style="background-color: var(--success);"></span>
+          <span id="sim-label">Mô phỏng: Đang chạy</span>
+        </button>
+
+        <!-- Sync & Share button -->
+        <button id="btn-open-sync" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium flex items-center gap-1.5" title="Xuất/Nhập JSON hoặc đồng bộ với GitHub giữa nhiều tài khoản">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span>Đồng bộ &amp; Chia sẻ</span>
+        </button>
+
+        <!-- Theme toggle -->
+        <button id="btn-toggle-theme" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium flex items-center justify-center" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng / Tối">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+
+        <!-- New task button (desktop/tablet) -->
+        <button id="btn-new-task" type="button" class="btn-primary hidden sm:inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Tạo tác vụ mới
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section aria-label="Chỉ số vận hành" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      <div class="surface-card rounded-xl px-3.5 sm:px-4 py-3 flex flex-col justify-between gap-1">
+        <span class="text-xs text-[var(--muted-foreground)]">Chờ điều phối</span>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+          <span id="kpi-queued" class="text-xl sm:text-2xl font-semibold tabular-nums">0</span>
+          <span id="kpi-queued-urgent" class="text-xs font-medium whitespace-nowrap" style="color: var(--error);">0 ưu tiên cao</span>
+        </div>
+      </div>
+      <div class="surface-card rounded-xl px-3.5 sm:px-4 py-3 flex flex-col justify-between gap-1">
+        <span class="text-xs text-[var(--muted-foreground)]">Đang thực thi</span>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+          <span id="kpi-running" class="text-xl sm:text-2xl font-semibold tabular-nums">0</span>
+          <span id="kpi-review" class="text-xs font-medium text-[var(--muted-foreground)] whitespace-nowrap">0 cần xem xét</span>
+        </div>
+      </div>
+      <div class="surface-card rounded-xl px-3.5 sm:px-4 py-3 flex flex-col justify-between gap-1">
+        <span class="text-xs text-[var(--muted-foreground)]">Agent khả dụng</span>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+          <span id="kpi-agents" class="text-xl sm:text-2xl font-semibold tabular-nums">0/0</span>
+          <span id="kpi-load" class="text-xs font-medium text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">Tải 0%</span>
+        </div>
+      </div>
+      <div class="surface-card rounded-xl px-3.5 sm:px-4 py-3 flex flex-col justify-between gap-1">
+        <span class="text-xs text-[var(--muted-foreground)]">Hoàn thành &amp; SLA</span>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+          <span id="kpi-sla" class="text-xl sm:text-2xl font-semibold tabular-nums">96.4%</span>
+          <span id="kpi-completed" class="text-xs font-medium whitespace-nowrap" style="color: var(--success);">0 đã xong</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="surface-card rounded-xl px-2 sm:px-4 overflow-x-auto no-scrollbar" aria-label="Điều hướng chính">
+      <div class="flex items-center gap-0.5 sm:gap-2 whitespace-nowrap min-w-max">
+        <button type="button" data-tab="dispatch" class="tab-btn active px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2">
+          <span>Điều phối</span>
+          <span id="tab-badge-queued" class="badge-warning text-xs font-medium px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+        </button>
+        <button type="button" data-tab="agents" class="tab-btn px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm">
+          Agents
+        </button>
+        <button type="button" data-tab="rules" class="tab-btn px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2">
+          <span>Quy tắc</span>
+          <span id="tab-badge-rules" class="badge-neutral text-xs font-medium px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+        </button>
+        <button type="button" data-tab="flow" class="tab-btn px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm">
+          Sơ đồ luồng
+        </button>
+        <button type="button" data-tab="logs" class="tab-btn px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm">
+          Nhật ký
+        </button>
+      </div>
+    </nav>
+
+    <!-- TAB 1: TASK DISPATCH -->
+    <main id="panel-dispatch" class="space-y-3">
+      <!-- Toolbar -->
+      <div class="surface-card rounded-xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <input id="filter-search" type="search" placeholder="Tìm theo mã, tên tác vụ hoặc kỹ năng..." class="input-control rounded-lg px-3 py-1.5 text-xs sm:text-sm w-full max-w-sm" />
+            <button id="btn-toggle-filters" type="button" class="btn-secondary sm:hidden rounded-lg px-2.5 py-1.5 text-xs font-medium shrink-0">
+              Bộ lọc
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-auto-assign-all" type="button" class="btn-primary rounded-lg px-3 py-1.5 text-xs font-medium flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+              </svg>
+              <span id="auto-assign-all-label">Phân công tự động (0)</span>
+            </button>
+            <button id="btn-reset-filters" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium hidden">
+              Xóa lọc
+            </button>
+          </div>
+        </div>
+
+        <div id="filter-row" class="hidden sm:flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+          <select id="filter-status" class="input-control rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="all">Trạng thái: Tất cả</option>
+            <option value="queued">Chờ phân công</option>
+            <option value="running">Đang thực thi</option>
+            <option value="needs_review">Cần xem xét</option>
+            <option value="failed">Lỗi / cần retry</option>
+            <option value="completed">Hoàn thành</option>
+          </select>
+          <select id="filter-priority" class="input-control rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="all">Ưu tiên: Tất cả</option>
+            <option value="critical">Khẩn cấp</option>
+            <option value="high">Cao</option>
+            <option value="normal">Bình thường</option>
+            <option value="low">Thấp</option>
+          </select>
+          <select id="filter-category" class="input-control rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="all">Loại tác vụ: Tất cả</option>
+            <option value="code">Viết mã &amp; Kiểm thử</option>
+            <option value="support">Hỗ trợ khách hàng</option>
+            <option value="analytics">Phân tích dữ liệu</option>
+            <option value="content">Tổng hợp tài liệu</option>
+            <option value="review">Kiểm duyệt &amp; QA</option>
+          </select>
+          <select id="filter-agent" class="input-control rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="all">Agent: Tất cả</option>
+            <option value="unassigned">Chưa phân công</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Master-Detail Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Task Table -->
+        <div class="lg:col-span-8 surface-card rounded-xl overflow-hidden min-w-0">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)] font-medium">
+                  <th class="py-2.5 px-3 sm:px-4">Tác vụ</th>
+                  <th class="py-2.5 px-3 hidden sm:table-cell">Ưu tiên</th>
+                  <th class="py-2.5 px-3 hidden sm:table-cell">Trạng thái</th>
+                  <th class="py-2.5 px-3 hidden sm:table-cell min-w-[155px]">Phân công Agent</th>
+                </tr>
+              </thead>
+              <tbody id="task-tbody" class="divide-y divide-[var(--border)] text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+          <div id="task-empty" class="hidden py-10 px-4 text-center text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Không có tác vụ nào khớp bộ lọc hiện tại.
+          </div>
+        </div>
+
+        <!-- Desktop Inspector Panel -->
+        <aside id="task-detail-panel" class="hidden lg:block lg:col-span-4 surface-card rounded-xl p-4 space-y-4 lg:sticky lg:top-4">
+          <div id="task-detail-content"></div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- TAB 2: AGENTS -->
+    <section id="panel-agents" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Theo dõi tải xử lý, kỹ năng chuyên môn và bật/tắt trạng thái sẵn sàng của từng AI Agent. Tạm nghỉ agent sẽ tự động loại khỏi bộ định tuyến tự động.
+        </p>
+      </div>
+      <div id="agents-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
+    </section>
+
+    <!-- TAB 3: ROUTING RULES -->
+    <section id="panel-rules" class="hidden space-y-4">
+      <div class="surface-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold">Bộ quy tắc định tuyến tự động</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Quy tắc được xét theo thứ tự ưu tiên từ trên xuống. Tác vụ khớp quy tắc đầu tiên sẽ được phân công theo chiến lược tương ứng.</p>
+        </div>
+        <button id="btn-new-rule" type="button" class="btn-primary rounded-lg px-3.5 py-2 text-xs font-medium shrink-0">
+          + Thêm quy tắc
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div id="rules-list" class="lg:col-span-8 space-y-2.5"></div>
+
+        <!-- Rule Simulator -->
+        <div class="lg:col-span-4 surface-card rounded-xl p-4 space-y-3">
+          <div class="border-b border-[var(--border)] pb-2.5">
+            <h3 class="text-sm font-semibold">Thử nghiệm định tuyến</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Kiểm tra xem một tác vụ giả định sẽ khớp quy tắc nào và chuyển tới agent nào.</p>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <label for="sim-category" class="block text-[var(--muted-foreground)] mb-1">Loại tác vụ</label>
+              <select id="sim-category" class="input-control w-full rounded-lg px-2.5 py-1.5">
+                <option value="code">Viết mã &amp; Kiểm thử</option>
+                <option value="support">Hỗ trợ khách hàng</option>
+                <option value="analytics">Phân tích dữ liệu</option>
+                <option value="content">Tổng hợp tài liệu</option>
+                <option value="review">Kiểm duyệt &amp; QA</option>
+              </select>
+            </div>
+            <div>
+              <label for="sim-priority" class="block text-[var(--muted-foreground)] mb-1">Mức ưu tiên</label>
+              <select id="sim-priority" class="input-control w-full rounded-lg px-2.5 py-1.5">
+                <option value="critical">Khẩn cấp</option>
+                <option value="high">Cao</option>
+                <option value="normal" selected>Bình thường</option>
+                <option value="low">Thấp</option>
+              </select>
+            </div>
+            <div>
+              <label for="sim-skills" class="block text-[var(--muted-foreground)] mb-1">Kỹ năng yêu cầu (phân tách bằng dấu phẩy)</label>
+              <input id="sim-skills" type="text" value="Python, SQL" class="input-control w-full rounded-lg px-2.5 py-1.5" />
+            </div>
+            <button id="btn-run-rule-test" type="button" class="btn-secondary w-full rounded-lg py-2 font-medium">
+              Chạy mô phỏng khớp quy tắc
+            </button>
+          </div>
+          <div id="rule-test-result" class="surface-subtle rounded-lg p-3 text-xs space-y-2">
+            <span class="text-[var(--muted-foreground)]">Nhấn "Chạy mô phỏng khớp quy tắc" để xem kết quả định tuyến và lý do chọn agent.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WORKFLOW FLOW -->
+    <section id="panel-flow" class="hidden space-y-4">
+      <div class="surface-card rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold">Sơ đồ luồng điều phối thời gian thực</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Nhấn vào bất kỳ nhóm agent nào trên sơ đồ để lọc tác vụ của nhóm đó.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--primary);"></span>Luồng định tuyến
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--success);"></span>Đang chạy
+            </span>
+          </div>
+        </div>
+        <div id="flow-svg-wrap" class="w-full overflow-x-auto pb-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AUDIT LOG -->
+    <section id="panel-logs" class="hidden space-y-3">
+      <div class="surface-card rounded-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-log-filter="all" class="log-filter-btn btn-primary rounded-lg px-3 py-1.5 text-xs font-medium">Tất cả</button>
+          <button type="button" data-log-filter="auto" class="log-filter-btn btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">Tự động</button>
+          <button type="button" data-log-filter="manual" class="log-filter-btn btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">Thủ công</button>
+          <button type="button" data-log-filter="system" class="log-filter-btn btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">Hệ thống</button>
+        </div>
+        <div class="flex items-center gap-2.5 ml-auto">
+          <span id="log-count" class="text-xs text-[var(--muted-foreground)] tabular-nums">0 sự kiện</span>
+          <button id="btn-reset-demo" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium">
+            Đặt lại dữ liệu mẫu
+          </button>
+        </div>
+      </div>
+
+      <div class="surface-card rounded-xl overflow-hidden">
+        <ul id="logs-list" class="divide-y divide-[var(--border)]"></ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Detail Sheet -->
+  <div id="mobile-detail-modal" class="hidden fixed inset-0 z-40 lg:hidden flex items-end sm:items-center justify-center p-0 sm:p-4" style="background-color: color-mix(in srgb, var(--foreground) 45%, transparent);">
+    <div class="surface-card w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+        <span class="text-sm font-semibold">Chi tiết &amp; Phân công tác vụ</span>
+        <button id="btn-close-mobile-detail" type="button" class="btn-secondary rounded-lg px-2.5 py-1 text-xs">Đóng</button>
+      </div>
+      <div id="mobile-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- New Task Modal -->
+  <div id="modal-new-task" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4" style="background-color: color-mix(in srgb, var(--foreground) 45%, transparent);">
+    <div class="surface-card w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+        <h2 class="text-base font-semibold">Tạo tác vụ điều phối mới</h2>
+        <button id="btn-close-new-task" type="button" class="btn-secondary rounded-lg px-2.5 py-1 text-xs">Đóng</button>
+      </div>
+      <form id="form-new-task" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label for="nt-title" class="block text-xs text-[var(--muted-foreground)] mb-1">Tiêu đề tác vụ</label>
+          <input id="nt-title" required type="text" placeholder="Ví dụ: Tổng hợp phản hồi khách hàng tuần 51" class="input-control w-full rounded-lg px-3 py-2 text-xs sm:text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="nt-category" class="block text-xs text-[var(--muted-foreground)] mb-1">Loại tác vụ</label>
+            <select id="nt-category" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+              <option value="code">Viết mã &amp; Kiểm thử</option>
+              <option value="support">Hỗ trợ khách hàng</option>
+              <option value="analytics">Phân tích dữ liệu</option>
+              <option value="content">Tổng hợp tài liệu</option>
+              <option value="review">Kiểm duyệt &amp; QA</option>
+            </select>
+          </div>
+          <div>
+            <label for="nt-priority" class="block text-xs text-[var(--muted-foreground)] mb-1">Mức ưu tiên</label>
+            <select id="nt-priority" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+              <option value="critical">Khẩn cấp</option>
+              <option value="high">Cao</option>
+              <option value="normal" selected>Bình thường</option>
+              <option value="low">Thấp</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="nt-skills" class="block text-xs text-[var(--muted-foreground)] mb-1">Kỹ năng yêu cầu</label>
+          <input id="nt-skills" type="text" placeholder="Ví dụ: Python, API, Tiếng Việt" class="input-control w-full rounded-lg px-3 py-2 text-xs sm:text-sm" />
+        </div>
+        <div>
+          <label for="nt-source" class="block text-xs text-[var(--muted-foreground)] mb-1">Nguồn tiếp nhận</label>
+          <select id="nt-source" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+            <option value="API">Webhook / API</option>
+            <option value="Chat">Kênh Chat / Ticket</option>
+            <option value="Schedule">Lịch trình tự động</option>
+            <option value="Manual">Nhập thủ công</option>
+          </select>
+        </div>
+        <div>
+          <label for="nt-assign" class="block text-xs text-[var(--muted-foreground)] mb-1">Phân công ban đầu</label>
+          <select id="nt-assign" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+            <option value="__auto__">Tự động chọn theo quy tắc định tuyến</option>
+            <option value="__queue__">Giữ ở hàng chờ (phân công sau)</option>
+          </select>
+        </div>
+        <div>
+          <label for="nt-desc" class="block text-xs text-[var(--muted-foreground)] mb-1">Mô tả chi tiết</label>
+          <textarea id="nt-desc" rows="2" placeholder="Yêu cầu đầu ra hoặc ràng buộc SLA..." class="input-control w-full rounded-lg px-3 py-2 text-xs sm:text-sm resize-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-new-task" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium">Hủy</button>
+          <button type="submit" class="btn-primary rounded-lg px-4 py-2 text-xs font-medium">Tạo &amp; Đưa vào luồng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Rule Modal -->
+  <div id="modal-new-rule" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4" style="background-color: color-mix(in srgb, var(--foreground) 45%, transparent);">
+    <div class="surface-card w-full max-w-md rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+        <h2 class="text-base font-semibold">Thêm quy tắc định tuyến</h2>
+        <button id="btn-close-new-rule" type="button" class="btn-secondary rounded-lg px-2.5 py-1 text-xs">Đóng</button>
+      </div>
+      <form id="form-new-rule" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label for="nr-name" class="block text-xs text-[var(--muted-foreground)] mb-1">Tên quy tắc</label>
+          <input id="nr-name" required type="text" placeholder="Ví dụ: Ưu tiên Analyst khi tác vụ dữ liệu cao" class="input-control w-full rounded-lg px-3 py-2 text-xs sm:text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="nr-category" class="block text-xs text-[var(--muted-foreground)] mb-1">Áp dụng cho loại</label>
+            <select id="nr-category" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+              <option value="any">Tất cả loại tác vụ</option>
+              <option value="code">Viết mã &amp; Kiểm thử</option>
+              <option value="support">Hỗ trợ khách hàng</option>
+              <option value="analytics">Phân tích dữ liệu</option>
+              <option value="content">Tổng hợp tài liệu</option>
+              <option value="review">Kiểm duyệt &amp; QA</option>
+            </select>
+          </div>
+          <div>
+            <label for="nr-priority" class="block text-xs text-[var(--muted-foreground)] mb-1">Mức ưu tiên</label>
+            <select id="nr-priority" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+              <option value="any">Mọi mức ưu tiên</option>
+              <option value="critical">Chỉ khẩn cấp</option>
+              <option value="high">Cao trở lên</option>
+              <option value="normal">Bình thường</option>
+              <option value="low">Thấp</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="nr-strategy" class="block text-xs text-[var(--muted-foreground)] mb-1">Chiến lược chọn Agent</label>
+          <select id="nr-strategy" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+            <option value="best_skill">Khớp kỹ năng cao nhất (Best Match)</option>
+            <option value="least_load">Ít tải nhất (Least Load)</option>
+            <option value="round_robin">Xoay vòng đều (Round-Robin)</option>
+            <option value="highest_accuracy">Độ chính xác cao nhất (SLA First)</option>
+          </select>
+        </div>
+        <div>
+          <label for="nr-target-pool" class="block text-xs text-[var(--muted-foreground)] mb-1">Nhóm Agent ưu tiên (tùy chọn)</label>
+          <select id="nr-target-pool" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
+            <option value="any">Toàn bộ Agent khả dụng</option>
+            <option value="Kỹ thuật">Nhóm Kỹ thuật</option>
+            <option value="Khách hàng">Nhóm Khách hàng</option>
+            <option value="Dữ liệu">Nhóm Dữ liệu</option>
+            <option value="Nội dung &amp; QA">Nhóm Nội dung &amp; QA</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-new-rule" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium">Hủy</button>
+          <button type="submit" class="btn-primary rounded-lg px-4 py-2 text-xs font-medium">Lưu quy tắc</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sync & Share Modal -->
+  <div id="modal-sync" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4" style="background-color: color-mix(in srgb, var(--foreground) 45%, transparent);">
+    <div class="surface-card w-full max-w-xl rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+        <div>
+          <h2 class="text-base font-semibold">Đồng bộ &amp; Chia sẻ giữa các tài khoản</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Dùng file <code class="px-1 py-0.5 rounded bg-[var(--secondary)]">data/state.json</code> trên GitHub để nhiều tài khoản cùng xem &amp; cập nhật</p>
+        </div>
+        <button id="btn-close-sync" type="button" class="btn-secondary rounded-lg px-2.5 py-1 text-xs shrink-0">Đóng</button>
+      </div>
+
+      <!-- Status Summary -->
+      <div class="surface-subtle rounded-xl p-3 space-y-1.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-medium">Nguồn dữ liệu hiện tại</span>
+          <span id="sync-meta-source" class="badge-neutral rounded-full px-2 py-0.5 text-[11px] font-medium">Lưu cục bộ</span>
+        </div>
+        <div class="text-[var(--muted-foreground)] space-y-0.5">
+          <div>Cập nhật gần nhất: <span id="sync-meta-updated" class="text-[var(--foreground)] font-medium">Chưa đồng bộ</span></div>
+          <div>Bởi: <span id="sync-meta-by" class="text-[var(--foreground)] font-medium">—</span> · SHA: <span id="sync-meta-sha" class="font-mono text-[11px]">—</span></div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1.5">
+          <button id="btn-pull-local-json" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">
+            Tải lại từ data/state.json
+          </button>
+          <span class="text-[11px] text-[var(--muted-foreground)] self-center">Không cần token (chỉ đọc trên web/GitHub Pages)</span>
+        </div>
+      </div>
+
+      <!-- Section 1: Export / Import JSON -->
+      <div class="space-y-2.5 border-t border-[var(--border)] pt-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">1. Xuất / Nhập file JSON (không cần token)</h3>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-json" type="button" class="btn-primary rounded-lg px-3 py-1.5 text-xs font-medium">
+            Tải xuống state.json
+          </button>
+          <button id="btn-copy-json" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">
+            Sao chép JSON
+          </button>
+          <label for="input-import-file" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center">
+            Nhập từ file JSON
+            <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <div class="space-y-1.5">
+          <label for="textarea-import-json" class="block text-xs text-[var(--muted-foreground)]">Hoặc dán nội dung JSON vào đây để nhập nhanh:</label>
+          <textarea id="textarea-import-json" rows="3" placeholder='{"agents": [...], "rules": [...], "tasks": [...], "logs": [...]}' class="input-control w-full rounded-lg px-3 py-2 text-xs font-mono resize-y"></textarea>
+          <div class="flex justify-end">
+            <button id="btn-apply-import-json" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">
+              Áp dụng JSON đã dán
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Direct GitHub API Sync -->
+      <div class="space-y-2.5 border-t border-[var(--border)] pt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">2. Đồng bộ trực tiếp với GitHub Repo</h3>
+          <span class="badge-primary rounded-full px-2 py-0.5 text-[11px] font-medium">Khuyên dùng cho nhóm</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="sm:col-span-2">
+            <label for="gh-repo" class="block text-[var(--muted-foreground)] mb-1">Repository (owner/repo)</label>
+            <input id="gh-repo" type="text" placeholder="ví dụ: gabinhthang-thoi/ai-orchestration-center" class="input-control w-full rounded-lg px-3 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="gh-branch" class="block text-[var(--muted-foreground)] mb-1">Nhánh (branch)</label>
+            <input id="gh-branch" type="text" value="main" placeholder="main" class="input-control w-full rounded-lg px-3 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="gh-path" class="block text-[var(--muted-foreground)] mb-1">Đường dẫn file trạng thái</label>
+            <input id="gh-path" type="text" value="data/state.json" placeholder="data/state.json" class="input-control w-full rounded-lg px-3 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="gh-actor" class="block text-[var(--muted-foreground)] mb-1">Tên tài khoản / người cập nhật</label>
+            <input id="gh-actor" type="text" placeholder="ví dụ: Tài khoản 1" class="input-control w-full rounded-lg px-3 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="gh-token" class="block text-[var(--muted-foreground)] mb-1">Fine-grained GitHub Token (chỉ lưu ở trình duyệt)</label>
+            <input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_... (cần để đẩy / đọc repo private)" class="input-control w-full rounded-lg px-3 py-1.5 text-xs" />
+          </div>
+        </div>
+        <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+          Bảo mật: Token chỉ lưu trong <code class="px-1 rounded bg-[var(--secondary)]">localStorage</code> trên trình duyệt của bạn, <strong>không bao giờ</strong> được ghi vào <code class="px-1 rounded bg-[var(--secondary)]">state.json</code> hay commit lên GitHub. Chỉ cấp quyền <em>Contents: Read and write</em> cho đúng repo này.
+          Nên tạm dừng <strong>Mô phỏng</strong> trước khi đẩy để mọi tài khoản xem cùng một trạng thái cố định.
+        </p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-gh-save-cfg" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">Lưu cấu hình</button>
+            <button id="btn-gh-clear-token" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">Xóa token</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-gh-pull" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">Kéo từ GitHub</button>
+            <button id="btn-gh-push" type="button" class="btn-primary rounded-lg px-3 py-1.5 text-xs font-medium">Đẩy lên GitHub</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sync-feedback" class="hidden rounded-lg px-3 py-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CATEGORY_META = {
+        code: { label: 'Viết mã & Kiểm thử', pool: 'Kỹ thuật', defaultSkills: ['Python', 'API', 'Testing'] },
+        support: { label: 'Hỗ trợ khách hàng', pool: 'Khách hàng', defaultSkills: ['Tiếng Việt', 'CRM', 'Phân loại'] },
+        analytics: { label: 'Phân tích dữ liệu', pool: 'Dữ liệu', defaultSkills: ['SQL', 'Python', 'Báo cáo'] },
+        content: { label: 'Tổng hợp tài liệu', pool: 'Nội dung & QA', defaultSkills: ['Tiếng Việt', 'Tóm tắt', 'Soạn thảo'] },
+        review: { label: 'Kiểm duyệt & QA', pool: 'Nội dung & QA', defaultSkills: ['Kiểm duyệt', 'Chính sách', 'Testing'] }
+      };
+
+      const PRIORITY_META = {
+        critical: { label: 'Khẩn cấp', badge: 'badge-error', weight: 4 },
+        high: { label: 'Cao', badge: 'badge-warning', weight: 3 },
+        normal: { label: 'Bình thường', badge: 'badge-primary', weight: 2 },
+        low: { label: 'Thấp', badge: 'badge-neutral', weight: 1 }
+      };
+
+      const STATUS_META = {
+        queued: { label: 'Chờ phân công', badge: 'badge-warning' },
+        running: { label: 'Đang thực thi', badge: 'badge-primary' },
+        needs_review: { label: 'Cần xem xét', badge: 'badge-chart-2' },
+        failed: { label: 'Lỗi', badge: 'badge-error' },
+        completed: { label: 'Hoàn thành', badge: 'badge-success' }
+      };
+
+      const STRATEGY_LABEL = {
+        best_skill: 'Khớp kỹ năng cao nhất',
+        least_load: 'Ít tải nhất',
+        round_robin: 'Xoay vòng đều (Round-Robin)',
+        highest_accuracy: 'Độ chính xác cao nhất'
+      };
+
+      const state = {
+        activeTab: 'dispatch',
+        autoRoute: true,
+        simRunning: true,
+        selectedTaskId: 'TSK-1041',
+        logFilter: 'all',
+        roundRobinIdx: 0,
+        nextTaskNum: 1052,
+        nextRuleNum: 6,
+        filters: {
+          search: '',
+          status: 'all',
+          priority: 'all',
+          category: 'all',
+          agent: 'all'
+        },
+        agents: [
+          { id: 'AGT-01', name: 'Coder-Alpha', role: 'Phát triển & Sửa lỗi Backend', pool: 'Kỹ thuật', skills: ['Python', 'API', 'SQL', 'Testing'], capacity: 4, status: 'ready', successRate: 97.4, avgSec: 28, completedToday: 19, tier: 'Pro' },
+          { id: 'AGT-02', name: 'Coder-Beta', role: 'Tự động hóa Frontend & Test', pool: 'Kỹ thuật', skills: ['TypeScript', 'API', 'Testing', 'CI/CD'], capacity: 3, status: 'ready', successRate: 94.8, avgSec: 24, completedToday: 14, tier: 'Standard' },
+          { id: 'AGT-03', name: 'Support-VN1', role: 'Tư vấn & Phản hồi đa kênh', pool: 'Khách hàng', skills: ['Tiếng Việt', 'CRM', 'Phân loại', 'Tóm tắt'], capacity: 5, status: 'ready', successRate: 96.1, avgSec: 12, completedToday: 42, tier: 'Fast' },
+          { id: 'AGT-04', name: 'Support-VN2', role: 'Xử lý khiếu nại & Escalation', pool: 'Khách hàng', skills: ['Tiếng Việt', 'CRM', 'Chính sách', 'Soạn thảo'], capacity: 4, status: 'ready', successRate: 95.3, avgSec: 18, completedToday: 27, tier: 'Standard' },
+          { id: 'AGT-05', name: 'Analyst-01', role: 'Phân tích số liệu & Dự báo', pool: 'Dữ liệu', skills: ['SQL', 'Python', 'Báo cáo', 'Tài chính'], capacity: 3, status: 'ready', successRate: 98.2, avgSec: 36, completedToday: 11, tier: 'Pro' },
+          { id: 'AGT-06', name: 'Analyst-02', role: 'Tổng hợp ETL & BI Dashboard', pool: 'Dữ liệu', skills: ['SQL', 'Báo cáo', 'API'], capacity: 3, status: 'paused', successRate: 93.5, avgSec: 31, completedToday: 7, tier: 'Standard' },
+          { id: 'AGT-07', name: 'Writer-Pro', role: 'Soạn thảo & Tóm tắt tài liệu', pool: 'Nội dung & QA', skills: ['Tiếng Việt', 'Tóm tắt', 'Soạn thảo', 'Báo cáo'], capacity: 4, status: 'ready', successRate: 96.9, avgSec: 16, completedToday: 23, tier: 'Fast' },
+          { id: 'AGT-08', name: 'Reviewer-QA', role: 'Kiểm duyệt tuân thủ & Bảo mật', pool: 'Nội dung & QA', skills: ['Kiểm duyệt', 'Chính sách', 'Testing', 'Python'], capacity: 3, status: 'ready', successRate: 98.7, avgSec: 22, completedToday: 16, tier: 'Pro' }
+        ],
+        rules: [
+          { id: 'R-01', name: 'Khẩn cấp ưu tiên độ chính xác cao', enabled: true, category: 'any', priority: 'critical', strategy: 'highest_accuracy', targetPool: 'any', matches: 14 },
+          { id: 'R-02', name: 'Tác vụ mã nguồn -> Khớp kỹ năng kỹ thuật', enabled: true, category: 'code', priority: 'any', strategy: 'best_skill', targetPool: 'Kỹ thuật', matches: 31 },
+          { id: 'R-03', name: 'Hỗ trợ khách hàng -> Chia đều Round-Robin', enabled: true, category: 'support', priority: 'any', strategy: 'round_robin', targetPool: 'Khách hàng', matches: 68 },
+          { id: 'R-04', name: 'Phân tích dữ liệu -> Ưu tiên tải thấp nhất', enabled: true, category: 'analytics', priority: 'any', strategy: 'least_load', targetPool: 'Dữ liệu', matches: 19 },
+          { id: 'R-05', name: 'Mặc định -> Cân bằng tải toàn cục', enabled: true, category: 'any', priority: 'any', strategy: 'least_load', targetPool: 'any', matches: 27 }
+        ],
+        tasks: [
+          {
+            id: 'TSK-1041', title: 'Sửa lỗi timeout webhook thanh toán', category: 'code', priority: 'critical', status: 'queued',
+            agentId: null, skills: ['Python', 'API', 'Testing'], source: 'API', progress: 0, slaMin: 15, elapsedMin: 4,
+            desc: 'Webhook đối soát bị timeout ở mức 5s khi lưu lượng tăng đột biến. Cần phân tích nguyên nhân, viết bản vá và bổ sung unit test.',
+            routeReason: 'Chưa phân công — đang chờ điều phối thủ công hoặc bật phân công tự động.',
+            steps: ['Tiếp nhận log lỗi', 'Tái hiện timeout', 'Đề xuất bản vá', 'Chạy kiểm thử hồi quy']
+          },
+          {
+            id: 'TSK-1042', title: 'Phân loại 120 ticket khiếu nại giao trễ', category: 'support', priority: 'high', status: 'running',
+            agentId: 'AGT-03', skills: ['Tiếng Việt', 'CRM', 'Phân loại'], source: 'Chat', progress: 64, slaMin: 30, elapsedMin: 11,
+            desc: 'Phân nhóm theo khu vực giao hàng và mức độ ưu tiên để chuyển tổ vận hành.',
+            routeReason: 'Tự động · Khớp quy tắc [R-03] (Round-Robin nhóm Khách hàng).',
+            steps: ['Đọc dữ liệu ticket', 'Gắn nhãn chủ đề', 'Xếp mức độ khẩn', 'Xuất báo cáo tóm tắt']
+          },
+          {
+            id: 'TSK-1043', title: 'Đối soát doanh thu & chi phí token tuần 51', category: 'analytics', priority: 'normal', status: 'running',
+            agentId: 'AGT-05', skills: ['SQL', 'Python', 'Báo cáo'], source: 'Schedule', progress: 42, slaMin: 60, elapsedMin: 19,
+            desc: 'Tổng hợp mức tiêu thụ token theo từng workflow và phát hiện bất thường tăng >20%.',
+            routeReason: 'Tự động · Khớp quy tắc [R-04] (Ít tải nhất nhóm Dữ liệu).',
+            steps: ['Truy vấn kho dữ liệu', 'Chuẩn hóa chỉ số', 'Phát hiện ngoại lệ', 'Tạo bản tóm tắt điều hành']
+          },
+          {
+            id: 'TSK-1044', title: 'Kiểm duyệt chính sách cho chiến dịch email Q1', category: 'review', priority: 'high', status: 'needs_review',
+            agentId: 'AGT-08', skills: ['Kiểm duyệt', 'Chính sách'], source: 'Manual', progress: 90, slaMin: 45, elapsedMin: 28,
+            desc: 'Phát hiện 2 điều khoản khuyến mãi chưa khớp với phụ lục pháp lý. Chờ người điều phối xác nhận.',
+            routeReason: 'Thủ công · Phân công trực tiếp bởi Quản trị viên.',
+            steps: ['Quét từ khóa nhạy cảm', 'Đối chiếu phụ lục', 'Đánh dấu điểm cần sửa', 'Xác nhận phê duyệt']
+          },
+          {
+            id: 'TSK-1045', title: 'Viết tài liệu hướng dẫn tích hợp API v2', category: 'content', priority: 'normal', status: 'queued',
+            agentId: null, skills: ['Tiếng Việt', 'Soạn thảo', 'API'], source: 'Manual', progress: 0, slaMin: 120, elapsedMin: 9,
+            desc: 'Biên soạn tài liệu mẫu tiếng Việt kèm ví dụ request/response cho đối tác.',
+            routeReason: 'Chưa phân công.',
+            steps: ['Thu thập OpenAPI spec', 'Soạn khung hướng dẫn', 'Bổ sung ví dụ', 'Rà soát câu chữ']
+          },
+          {
+            id: 'TSK-1046', title: 'Đồng bộ bộ test tự động cho luồng đăng ký', category: 'code', priority: 'normal', status: 'running',
+            agentId: 'AGT-02', skills: ['TypeScript', 'Testing', 'CI/CD'], source: 'API', progress: 78, slaMin: 40, elapsedMin: 22,
+            desc: 'Cập nhật selector và bổ sung ca kiểm thử xác thực OTP thất bại.',
+            routeReason: 'Tự động · Khớp quy tắc [R-02] (Best Match nhóm Kỹ thuật).',
+            steps: ['Phân tích test lỗi', 'Cập nhật script', 'Chạy thử cục bộ', 'Đính kèm báo cáo']
+          },
+          {
+            id: 'TSK-1047', title: 'Trả lời yêu cầu hoàn tiền đơn #DH-88412', category: 'support', priority: 'critical', status: 'failed',
+            agentId: 'AGT-04', skills: ['Tiếng Việt', 'CRM', 'Chính sách'], source: 'Chat', progress: 35, slaMin: 20, elapsedMin: 16,
+            desc: 'Lỗi gọi cổng CRM khi kiểm tra trạng thái hoàn tiền. Cần thử lại hoặc chuyển agent khác.',
+            routeReason: 'Tự động · Khớp quy tắc [R-01] (SLA First).',
+            steps: ['Xác minh mã đơn', 'Truy vấn CRM', 'Soạn phản hồi', 'Đóng yêu cầu']
+          },
+          {
+            id: 'TSK-1048', title: 'Tóm tắt biên bản họp vận hành thứ Hai', category: 'content', priority: 'low', status: 'completed',
+            agentId: 'AGT-07', skills: ['Tiếng Việt', 'Tóm tắt'], source: 'Schedule', progress: 100, slaMin: 60, elapsedMin: 14,
+            desc: 'Rút gọn thành 5 đầu việc chính kèm người phụ trách và hạn xử lý.',
+            routeReason: 'Tự động · Khớp quy tắc [R-05] (Cân bằng tải toàn cục).',
+            steps: ['Chuyển văn bản thô', 'Trích xuất hành động', 'Định dạng biên bản', 'Gửi nhóm điều phối']
+          },
+          {
+            id: 'TSK-1049', title: 'Rà soát câu truy vấn báo cáo tồn kho chậm', category: 'analytics', priority: 'high', status: 'queued',
+            agentId: null, skills: ['SQL', 'Python'], source: 'API', progress: 0, slaMin: 35, elapsedMin: 6,
+            desc: 'Báo cáo kho miền Nam mất >18s để tải. Cần đề xuất index và tối ưu JOIN.',
+            routeReason: 'Chưa phân công.',
+            steps: ['Đọc execution plan', 'Tìm nút thắt JOIN', 'Đề xuất chỉ mục', 'Ước lượng cải thiện']
+          },
+          {
+            id: 'TSK-1050', title: 'Tối ưu bộ prompt phân loại ý định chat', category: 'review', priority: 'normal', status: 'completed',
+            agentId: 'AGT-08', skills: ['Testing', 'Tiếng Việt'], source: 'Manual', progress: 100, slaMin: 90, elapsedMin: 34,
+            desc: 'Nâng độ chính xác phân loại 12 ý định phổ biến từ 88% lên 95%.',
+            routeReason: 'Thủ công · Phân công trực tiếp.',
+            steps: ['Lấy mẫu lỗi', 'Tinh chỉnh hướng dẫn', 'Chạy eval 200 mẫu', 'Phê duyệt phiên bản mới']
+          },
+          {
+            id: 'TSK-1051', title: 'Tạo phản hồi mẫu cho khách hàng doanh nghiệp', category: 'support', priority: 'low', status: 'completed',
+            agentId: 'AGT-03', skills: ['Tiếng Việt', 'Soạn thảo', 'CRM'], source: 'Manual', progress: 100, slaMin: 90, elapsedMin: 18,
+            desc: 'Bộ 6 mẫu phản hồi nâng cấp gói dịch vụ và gia hạn hợp đồng.',
+            routeReason: 'Tự động · Khớp quy tắc [R-03].',
+            steps: ['Phân tích kịch bản', 'Soạn thảo mẫu', 'Rà soát giọng điệu', 'Lưu thư viện']
+          }
+        ],
+        logs: [
+          { time: '00:29:44', type: 'auto', text: 'TSK-1042 được định tuyến tự động tới Support-VN1 (quy tắc R-03: Round-Robin).' },
+          { time: '00:28:12', type: 'manual', text: 'Quản trị viên phân công thủ công TSK-1044 tới Reviewer-QA để kiểm duyệt pháp lý.' },
+          { time: '00:26:05', type: 'system', text: 'AGT-06 (Analyst-02) chuyển sang trạng thái Tạm nghỉ — tạm loại khỏi luồng tự động.' },
+          { time: '00:24:19', type: 'auto', text: 'TSK-1043 được định tuyến tự động tới Analyst-01 (quy tắc R-04: Ít tải nhất).' },
+          { time: '00:21:50', type: 'system', text: 'TSK-1047 gặp lỗi kết nối CRM sau 35% tiến độ — đánh dấu cần xử lý lại.' },
+          { time: '00:19:03', type: 'auto', text: 'TSK-1046 được định tuyến tự động tới Coder-Beta (quy tắc R-02: Khớp kỹ năng 100%).' }
+        ]
+      };
+
+      const STORAGE_KEY = 'agent_orchestration_center_v1';
+      const DEFAULT_STATE_JSON = JSON.stringify({
+        autoRoute: state.autoRoute,
+        simRunning: state.simRunning,
+        selectedTaskId: state.selectedTaskId,
+        roundRobinIdx: state.roundRobinIdx,
+        nextTaskNum: state.nextTaskNum,
+        nextRuleNum: state.nextRuleNum,
+        agents: state.agents,
+        rules: state.rules,
+        tasks: state.tasks,
+        logs: state.logs
+      });
+
+      const GITHUB_CFG_KEY = 'agent_orchestration_github_cfg_v1';
+      const THEME_KEY = 'agent_orchestration_theme_v1';
+      const syncMeta = {
+        source: 'local', // 'local' | 'repo_json' | 'github' | 'import'
+        updatedAt: null,
+        updatedBy: null,
+        sha: null
+      };
+
+      function buildStatePayload(extraMeta) {
+        const meta = extraMeta || {};
+        return {
+          schemaVersion: 1,
+          updatedAt: meta.updatedAt || new Date().toISOString(),
+          updatedBy: meta.updatedBy || syncMeta.updatedBy || 'Trình duyệt cục bộ',
+          autoRoute: state.autoRoute,
+          simRunning: state.simRunning,
+          selectedTaskId: state.selectedTaskId,
+          roundRobinIdx: state.roundRobinIdx,
+          nextTaskNum: state.nextTaskNum,
+          nextRuleNum: state.nextRuleNum,
+          agents: state.agents,
+          rules: state.rules,
+          tasks: state.tasks,
+          logs: state.logs
+        };
+      }
+
+      function validateAndApplyPayload(saved, metaOverride) {
+        if (!saved || typeof saved !== 'object') {
+          throw new Error('Dữ liệu JSON không phải đối tượng hợp lệ.');
+        }
+        if (!Array.isArray(saved.agents) || saved.agents.length === 0) {
+          throw new Error('Thiếu danh sách agents hợp lệ trong dữ liệu.');
+        }
+        if (!Array.isArray(saved.rules) || !Array.isArray(saved.tasks) || !Array.isArray(saved.logs)) {
+          throw new Error('Dữ liệu phải chứa các mảng agents, rules, tasks và logs.');
+        }
+        if (typeof saved.autoRoute === 'boolean') state.autoRoute = saved.autoRoute;
+        if (typeof saved.simRunning === 'boolean') state.simRunning = saved.simRunning;
+        if (typeof saved.selectedTaskId === 'string') state.selectedTaskId = saved.selectedTaskId;
+        if (typeof saved.roundRobinIdx === 'number') state.roundRobinIdx = saved.roundRobinIdx;
+        if (typeof saved.nextTaskNum === 'number') state.nextTaskNum = saved.nextTaskNum;
+        if (typeof saved.nextRuleNum === 'number') state.nextRuleNum = saved.nextRuleNum;
+        state.agents = saved.agents;
+        state.rules = saved.rules;
+        state.tasks = saved.tasks;
+        state.logs = saved.logs;
+
+        if (!state.tasks.some(t => t.id === state.selectedTaskId)) {
+          state.selectedTaskId = state.tasks[0] ? state.tasks[0].id : null;
+        }
+
+        if (metaOverride) {
+          if (metaOverride.source) syncMeta.source = metaOverride.source;
+          if (metaOverride.updatedAt !== undefined) syncMeta.updatedAt = metaOverride.updatedAt;
+          if (metaOverride.updatedBy !== undefined) syncMeta.updatedBy = metaOverride.updatedBy;
+          if (metaOverride.sha !== undefined) syncMeta.sha = metaOverride.sha;
+        } else {
+          if (typeof saved.updatedAt === 'string') syncMeta.updatedAt = saved.updatedAt;
+          if (typeof saved.updatedBy === 'string') syncMeta.updatedBy = saved.updatedBy;
+        }
+      }
+
+      function saveState() {
+        try {
+          const payload = {
+            autoRoute: state.autoRoute,
+            simRunning: state.simRunning,
+            selectedTaskId: state.selectedTaskId,
+            roundRobinIdx: state.roundRobinIdx,
+            nextTaskNum: state.nextTaskNum,
+            nextRuleNum: state.nextRuleNum,
+            agents: state.agents,
+            rules: state.rules,
+            tasks: state.tasks,
+            logs: state.logs,
+            _syncMeta: {
+              source: syncMeta.source,
+              updatedAt: syncMeta.updatedAt,
+              updatedBy: syncMeta.updatedBy,
+              sha: syncMeta.sha
+            }
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          // Ignore storage quota or sandbox restrictions gracefully
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const saved = JSON.parse(raw);
+          if (!saved || typeof saved !== 'object') return false;
+          if (typeof saved.autoRoute === 'boolean') state.autoRoute = saved.autoRoute;
+          if (typeof saved.simRunning === 'boolean') state.simRunning = saved.simRunning;
+          if (typeof saved.selectedTaskId === 'string') state.selectedTaskId = saved.selectedTaskId;
+          if (typeof saved.roundRobinIdx === 'number') state.roundRobinIdx = saved.roundRobinIdx;
+          if (typeof saved.nextTaskNum === 'number') state.nextTaskNum = saved.nextTaskNum;
+          if (typeof saved.nextRuleNum === 'number') state.nextRuleNum = saved.nextRuleNum;
+          if (Array.isArray(saved.agents) && saved.agents.length > 0) state.agents = saved.agents;
+          if (Array.isArray(saved.rules) && saved.rules.length > 0) state.rules = saved.rules;
+          if (Array.isArray(saved.tasks)) state.tasks = saved.tasks;
+          if (Array.isArray(saved.logs)) state.logs = saved.logs;
+          if (saved._syncMeta && typeof saved._syncMeta === 'object') {
+            syncMeta.source = saved._syncMeta.source || 'local';
+            syncMeta.updatedAt = saved._syncMeta.updatedAt || null;
+            syncMeta.updatedBy = saved._syncMeta.updatedBy || null;
+            syncMeta.sha = saved._syncMeta.sha || null;
+          }
+          return true;
+        } catch (err) {
+          // Fall back to default state on corrupted JSON or blocked storage
+          return false;
+        }
+      }
+
+      function resetDemoState() {
+        const fresh = JSON.parse(DEFAULT_STATE_JSON);
+        state.autoRoute = fresh.autoRoute;
+        state.simRunning = fresh.simRunning;
+        state.selectedTaskId = fresh.selectedTaskId;
+        state.roundRobinIdx = fresh.roundRobinIdx;
+        state.nextTaskNum = fresh.nextTaskNum;
+        state.nextRuleNum = fresh.nextRuleNum;
+        state.agents = fresh.agents;
+        state.rules = fresh.rules;
+        state.tasks = fresh.tasks;
+        state.logs = fresh.logs;
+        state.filters = { search: '', status: 'all', priority: 'all', category: 'all', agent: 'all' };
+        document.getElementById('filter-search').value = '';
+        ['status', 'priority', 'category', 'agent'].forEach(k => {
+          document.getElementById(`filter-${k}`).value = 'all';
+        });
+        try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+        syncHeaderControls();
+        renderAll();
+        showToast('Đã khôi phục dữ liệu mẫu ban đầu', 'success');
+      }
+
+      function syncHeaderControls() {
+        const autoBtn = document.getElementById('toggle-autoroute');
+        autoBtn.setAttribute('aria-checked', String(state.autoRoute));
+        document.getElementById('autoroute-track').classList.toggle('on', state.autoRoute);
+        document.getElementById('autoroute-label').textContent = state.autoRoute ? 'Tự động' : 'Thủ công';
+        document.getElementById('sim-label').textContent = state.simRunning ? 'Mô phỏng: Đang chạy' : 'Mô phỏng: Tạm dừng';
+        const dot = document.getElementById('sim-dot');
+        dot.classList.toggle('live-dot', state.simRunning);
+        dot.style.backgroundColor = state.simRunning ? 'var(--success)' : 'var(--warning)';
+      }
+
+      // ---------- Helpers ----------
+      function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      function nowTime() {
+        const d = new Date();
+        return d.toTimeString().slice(0, 8);
+      }
+
+      function getAgentById(id) {
+        return state.agents.find(a => a.id === id) || null;
+      }
+
+      function getAgentLoad(agentId) {
+        return state.tasks.filter(t => t.agentId === agentId && (t.status === 'running' || t.status === 'needs_review')).length;
+      }
+
+      function getAgentUtilization(agent) {
+        const load = getAgentLoad(agent.id);
+        return Math.min(100, Math.round((load / Math.max(1, agent.capacity)) * 100));
+      }
+
+      function addLog(type, text) {
+        state.logs.unshift({ time: nowTime(), type, text });
+        if (state.logs.length > 60) state.logs.pop();
+      }
+
+      function showToast(message, tone) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'toast-item rounded-xl px-3.5 py-2.5 text-xs flex items-center gap-2.5 pointer-events-auto';
+        const dotColor = tone === 'error' ? 'var(--error)' : tone === 'warning' ? 'var(--warning)' : 'var(--success)';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background-color:${dotColor}"></span><span class="min-w-0">${esc(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      // ---------- Routing Engine ----------
+      function ruleMatchesTask(rule, task) {
+        if (!rule.enabled) return false;
+        if (rule.category !== 'any' && rule.category !== task.category) return false;
+        if (rule.priority !== 'any') {
+          if (rule.priority === 'high') {
+            if (task.priority !== 'high' && task.priority !== 'critical') return false;
+          } else if (rule.priority !== task.priority) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function calculateAgentScore(agent, task, strategy) {
+        const load = getAgentLoad(agent.id);
+        const freeSlots = Math.max(0, agent.capacity - load);
+        const loadRatio = load / Math.max(1, agent.capacity);
+        const reqSkills = (task.skills || []).map(s => s.trim().toLowerCase()).filter(Boolean);
+        const agentSkills = agent.skills.map(s => s.toLowerCase());
+        let skillHits = 0;
+        reqSkills.forEach(sk => {
+          if (agentSkills.some(as => as.includes(sk) || sk.includes(as))) skillHits++;
+        });
+        const skillPct = reqSkills.length > 0 ? Math.round((skillHits / reqSkills.length) * 100) : 70;
+        const poolBonus = CATEGORY_META[task.category] && CATEGORY_META[task.category].pool === agent.pool ? 15 : 0;
+        const accuracyScore = Math.round(((agent.successRate - 85) / 15) * 100);
+        const headroomScore = Math.round((1 - loadRatio) * 100);
+
+        let total;
+        if (strategy === 'least_load') {
+          total = headroomScore * 0.55 + skillPct * 0.25 + accuracyScore * 0.1 + poolBonus * 0.1;
+        } else if (strategy === 'highest_accuracy') {
+          total = accuracyScore * 0.5 + skillPct * 0.25 + headroomScore * 0.15 + poolBonus * 0.1;
+        } else if (strategy === 'round_robin') {
+          total = headroomScore * 0.35 + skillPct * 0.35 + accuracyScore * 0.15 + poolBonus;
+        } else {
+          // best_skill
+          total = skillPct * 0.52 + headroomScore * 0.25 + accuracyScore * 0.13 + poolBonus * 0.1;
+        }
+
+        const available = agent.status === 'ready' && freeSlots > 0;
+        if (!available) total -= 40;
+        return {
+          agent,
+          score: Math.max(0, Math.min(99, Math.round(total))),
+          skillPct,
+          load,
+          freeSlots,
+          available
+        };
+      }
+
+      function computeRoutingDecision(task, consumeRoundRobin) {
+        const matchedRule = state.rules.find(r => ruleMatchesTask(r, task)) || null;
+        const strategy = matchedRule ? matchedRule.strategy : 'least_load';
+        const targetPool = matchedRule ? matchedRule.targetPool : 'any';
+
+        let candidates = state.agents.filter(a => a.status === 'ready' && getAgentLoad(a.id) < a.capacity);
+        if (targetPool && targetPool !== 'any') {
+          const poolCandidates = candidates.filter(a => a.pool === targetPool);
+          if (poolCandidates.length > 0) candidates = poolCandidates;
+        }
+
+        if (candidates.length === 0) {
+          return { rule: matchedRule, strategy, chosen: null, ranked: [], reason: 'Tất cả agent khả dụng đều đã đầy tải hoặc đang tạm nghỉ.' };
+        }
+
+        let ranked = candidates.map(a => calculateAgentScore(a, task, strategy)).sort((a, b) => b.score - a.score);
+        let chosen = ranked[0];
+
+        if (strategy === 'round_robin') {
+          const orderedPool = candidates.slice().sort((a, b) => a.id.localeCompare(b.id));
+          const pick = orderedPool[state.roundRobinIdx % orderedPool.length];
+          if (consumeRoundRobin) state.roundRobinIdx++;
+          chosen = ranked.find(r => r.agent.id === pick.id) || ranked[0];
+        }
+
+        const ruleLabel = matchedRule ? `${matchedRule.id} (${matchedRule.name})` : 'Mặc định';
+        const reason = `Khớp quy tắc [${ruleLabel}] · Chiến lược: ${STRATEGY_LABEL[strategy]} · Điểm phù hợp ${chosen.score}% (kỹ năng ${chosen.skillPct}%, tải ${chosen.load}/${chosen.agent.capacity}).`;
+        return { rule: matchedRule, strategy, chosen, ranked, reason };
+      }
+
+      function assignTaskAuto(task, silent) {
+        const decision = computeRoutingDecision(task, true);
+        if (!decision.chosen) {
+          if (!silent) showToast(`Chưa thể phân công ${task.id}: tất cả agent đang đầy tải.`, 'warning');
+          return false;
+        }
+        task.agentId = decision.chosen.agent.id;
+        task.status = 'running';
+        task.progress = Math.max(task.progress, 8);
+        task.routeReason = `Tự động · ${decision.reason}`;
+        if (decision.rule) decision.rule.matches++;
+        addLog('auto', `${task.id} → ${decision.chosen.agent.name} (${decision.rule ? decision.rule.id : 'Mặc định'}, ${STRATEGY_LABEL[decision.strategy]}, ${decision.chosen.score}%).`);
+        if (!silent) showToast(`Đã tự động giao ${task.id} cho ${decision.chosen.agent.name}`, 'success');
+        return true;
+      }
+
+      function assignTaskManual(task, agentId, note) {
+        if (!agentId) {
+          task.agentId = null;
+          task.status = 'queued';
+          task.progress = 0;
+          task.routeReason = 'Chuyển về hàng chờ thủ công bởi người điều phối.';
+          addLog('manual', `${task.id} được rút về hàng chờ chưa phân công.`);
+          showToast(`Đã đưa ${task.id} về hàng chờ`, 'warning');
+          renderAll();
+          return;
+        }
+        const agent = getAgentById(agentId);
+        if (!agent) return;
+        const prev = task.agentId ? getAgentById(task.agentId) : null;
+        task.agentId = agent.id;
+        if (task.status === 'queued' || task.status === 'failed') {
+          task.status = 'running';
+          task.progress = Math.max(task.progress, 10);
+        }
+        const reasonSuffix = note ? ` · Lý do: ${note}` : '';
+        task.routeReason = `Thủ công · Phân công trực tiếp cho ${agent.name}${reasonSuffix}.`;
+        const msg = prev && prev.id !== agent.id
+          ? `Chuyển ${task.id} từ ${prev.name} sang ${agent.name}${reasonSuffix}.`
+          : `Giao thủ công ${task.id} cho ${agent.name}${reasonSuffix}.`;
+        addLog('manual', msg);
+        showToast(`Đã giao ${task.id} cho ${agent.name}`, 'success');
+        renderAll();
+      }
+
+      function getTopRecommendations(task) {
+        const defaultStrategy = (state.rules.find(r => ruleMatchesTask(r, task)) || {}).strategy || 'best_skill';
+        return state.agents
+          .map(a => calculateAgentScore(a, task, defaultStrategy))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3);
+      }
+
+      // ---------- Filtering ----------
+      function getFilteredTasks() {
+        const q = state.filters.search.trim().toLowerCase();
+        return state.tasks.filter(t => {
+          if (state.filters.status !== 'all' && t.status !== state.filters.status) return false;
+          if (state.filters.priority !== 'all' && t.priority !== state.filters.priority) return false;
+          if (state.filters.category !== 'all' && t.category !== state.filters.category) return false;
+          if (state.filters.agent === 'unassigned' && t.agentId !== null) return false;
+          if (state.filters.agent !== 'all' && state.filters.agent !== 'unassigned' && t.agentId !== state.filters.agent) return false;
+          if (q) {
+            const hay = `${t.id} ${t.title} ${t.skills.join(' ')} ${CATEGORY_META[t.category]?.label || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => {
+          const order = { queued: 0, failed: 1, needs_review: 2, running: 3, completed: 4 };
+          if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+          return PRIORITY_META[b.priority].weight - PRIORITY_META[a.priority].weight;
+        });
+      }
+
+      // ---------- Rendering ----------
+      function renderKPIs() {
+        const queued = state.tasks.filter(t => t.status === 'queued');
+        const urgentQueued = queued.filter(t => t.priority === 'critical' || t.priority === 'high').length;
+        const running = state.tasks.filter(t => t.status === 'running').length;
+        const review = state.tasks.filter(t => t.status === 'needs_review').length;
+        const completed = state.tasks.filter(t => t.status === 'completed').length;
+        const readyAgents = state.agents.filter(a => a.status === 'ready');
+        const totalCap = readyAgents.reduce((s, a) => s + a.capacity, 0);
+        const totalLoad = readyAgents.reduce((s, a) => s + getAgentLoad(a.id), 0);
+        const avgLoadPct = totalCap > 0 ? Math.round((totalLoad / totalCap) * 100) : 0;
+        const avgSuccess = state.agents.reduce((s, a) => s + a.successRate, 0) / state.agents.length;
+
+        document.getElementById('kpi-queued').textContent = queued.length;
+        document.getElementById('kpi-queued-urgent').textContent = `${urgentQueued} ưu tiên cao`;
+        document.getElementById('kpi-running').textContent = running;
+        document.getElementById('kpi-review').textContent = `${review} cần xem xét`;
+        document.getElementById('kpi-agents').textContent = `${readyAgents.length}/${state.agents.length}`;
+        document.getElementById('kpi-load').textContent = `Tải ${avgLoadPct}%`;
+        document.getElementById('kpi-sla').textContent = `${avgSuccess.toFixed(1)}%`;
+        document.getElementById('kpi-completed').textContent = `${completed} đã xong`;
+
+        document.getElementById('tab-badge-queued').textContent = queued.length;
+        document.getElementById('tab-badge-rules').textContent = state.rules.filter(r => r.enabled).length;
+
+        const batchBtn = document.getElementById('btn-auto-assign-all');
+        const batchLabel = document.getElementById('auto-assign-all-label');
+        batchLabel.textContent = `Phân công tự động (${queued.length})`;
+        batchBtn.disabled = queued.length === 0;
+      }
+
+      function renderAgentSelectOptions() {
+        const filterAgent = document.getElementById('filter-agent');
+        const currentFilter = filterAgent.value;
+        filterAgent.innerHTML = `<option value="all">Agent: Tất cả</option><option value="unassigned">Chưa phân công</option>` +
+          state.agents.map(a => `<option value="${a.id}">${esc(a.name)} (${getAgentLoad(a.id)}/${a.capacity})</option>`).join('');
+        filterAgent.value = currentFilter;
+
+        const ntAssign = document.getElementById('nt-assign');
+        const currentNt = ntAssign.value;
+        ntAssign.innerHTML = `<option value="__auto__">Tự động chọn theo quy tắc định tuyến</option><option value="__queue__">Giữ ở hàng chờ (phân công sau)</option>` +
+          state.agents.map(a => `<option value="${a.id}" ${a.status !== 'ready' ? 'disabled' : ''}>${esc(a.name)} · ${esc(a.pool)} (${getAgentLoad(a.id)}/${a.capacity}${a.status !== 'ready' ? ' · Tạm nghỉ' : ''})</option>`).join('');
+        if (currentNt) ntAssign.value = currentNt;
+      }
+
+      function renderTaskTable() {
+        const tbody = document.getElementById('task-tbody');
+        const empty = document.getElementById('task-empty');
+        const list = getFilteredTasks();
+
+        const hasActiveFilter = state.filters.search || state.filters.status !== 'all' || state.filters.priority !== 'all' || state.filters.category !== 'all' || state.filters.agent !== 'all';
+        document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasActiveFilter);
+
+        if (list.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = list.map(t => {
+          const pm = PRIORITY_META[t.priority];
+          const sm = STATUS_META[t.status];
+          const cm = CATEGORY_META[t.category];
+          const isSelected = t.id === state.selectedTaskId;
+
+          const agentOptions = `<option value="">-- Chưa giao --</option>` + state.agents.map(a => {
+            const load = getAgentLoad(a.id);
+            const tag = a.status !== 'ready' ? ' [Nghỉ]' : ` (${load}/${a.capacity})`;
+            return `<option value="${a.id}" ${t.agentId === a.id ? 'selected' : ''}>${esc(a.name)}${tag}</option>`;
+          }).join('');
+
+          const progressBar = t.status === 'running'
+            ? `<div class="w-full h-1.5 rounded-full mt-1.5 overflow-hidden" style="background-color: var(--border);"><div class="h-full rounded-full transition-all duration-300" style="width:${t.progress}%; background-color: var(--primary);"></div></div>`
+            : '';
+
+          return `
+            <tr class="task-row ${isSelected ? 'selected' : ''}" data-task-id="${t.id}">
+              <td class="py-3 px-3 sm:px-4 align-top min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <span class="font-mono text-xs text-[var(--muted-foreground)] tabular-nums">${esc(t.id)}</span>
+                    <span class="text-xs text-[var(--muted-foreground)]">· ${esc(cm.label)}</span>
+                  </div>
+                  <span class="sm:hidden ${sm.badge} text-xs px-2 py-0.5 rounded-full font-medium shrink-0 whitespace-nowrap">${esc(sm.label)}</span>
+                </div>
+                <div class="font-medium text-sm mt-1 text-[var(--foreground)] leading-snug">${esc(t.title)}</div>
+                <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
+                  <span class="sm:hidden ${pm.badge} text-xs px-1.5 py-0.5 rounded-md font-medium">${esc(pm.label)}</span>
+                  ${t.skills.slice(0, 3).map(s => `<span class="badge-neutral text-xs px-1.5 py-0.5 rounded-md">${esc(s)}</span>`).join('')}
+                </div>
+                ${progressBar}
+                <div class="sm:hidden mt-2.5 flex items-center gap-2" data-stop-row="true">
+                  <select class="inline-assign input-control flex-1 min-w-0 rounded-lg px-2.5 py-1.5 text-xs" data-task-id="${t.id}" aria-label="Phân công ${esc(t.id)}" ${t.status === 'completed' ? 'disabled' : ''}>
+                    ${agentOptions}
+                  </select>
+                  ${t.status === 'running' ? `<span class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${t.progress}%</span>` : ''}
+                </div>
+              </td>
+              <td class="py-3 px-3 align-top hidden sm:table-cell whitespace-nowrap">
+                <span class="${pm.badge} text-xs px-2 py-0.5 rounded-full font-medium">${esc(pm.label)}</span>
+              </td>
+              <td class="py-3 px-3 align-top hidden sm:table-cell whitespace-nowrap">
+                <span class="${sm.badge} text-xs px-2 py-0.5 rounded-full font-medium">${esc(sm.label)}</span>
+                ${t.status === 'running' ? `<div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">${t.progress}%</div>` : ''}
+              </td>
+              <td class="py-3 px-3 align-top hidden sm:table-cell" data-stop-row="true">
+                <select class="inline-assign input-control w-full rounded-lg px-2 py-1 text-xs" data-task-id="${t.id}" aria-label="Phân công ${esc(t.id)}" ${t.status === 'completed' ? 'disabled' : ''}>
+                  ${agentOptions}
+                </select>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function buildDetailHTML(task, isMobile) {
+        if (!task) {
+          return `<div class="py-10 text-center text-xs text-[var(--muted-foreground)]">Chọn một tác vụ trong danh sách để xem chi tiết và điều phối.</div>`;
+        }
+        const pm = PRIORITY_META[task.priority];
+        const sm = STATUS_META[task.status];
+        const cm = CATEGORY_META[task.category];
+        const recs = getTopRecommendations(task);
+        const currentAgent = task.agentId ? getAgentById(task.agentId) : null;
+        const doneSteps = Math.round((task.progress / 100) * task.steps.length);
+
+        const recItems = recs.map((r, idx) => {
+          const isCurrent = task.agentId === r.agent.id;
+          return `
+            <div class="surface-subtle rounded-lg p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-semibold text-[var(--foreground)]">${esc(r.agent.name)}</span>
+                  ${idx === 0 ? `<span class="badge-success text-xs px-1.5 py-0.5 rounded-full">Gợi ý #1</span>` : ''}
+                  ${!r.available ? `<span class="badge-error text-xs px-1.5 py-0.5 rounded-full">Bận/Nghỉ</span>` : ''}
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">
+                  Khớp kỹ năng ${r.skillPct}% · Tải ${r.load}/${r.agent.capacity} · SLA ${r.agent.successRate}%
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="text-xs font-semibold tabular-nums" style="color: var(--primary);">${r.score}%</span>
+                <button type="button" class="btn-quick-assign ${isCurrent ? 'btn-secondary' : 'btn-primary'} rounded-md px-2 py-1 text-xs font-medium" data-task-id="${task.id}" data-agent-id="${r.agent.id}" ${isCurrent || task.status === 'completed' ? 'disabled' : ''}>
+                  ${isCurrent ? 'Đang giữ' : 'Giao'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const stepsHTML = task.steps.map((st, i) => {
+          const done = i < doneSteps;
+          const active = i === doneSteps && task.status === 'running';
+          const color = done ? 'var(--success)' : active ? 'var(--primary)' : 'var(--border)';
+          return `
+            <li class="flex items-center gap-2 text-xs">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color};"></span>
+              <span class="${done ? 'text-[var(--foreground)]' : active ? 'font-medium text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">${esc(st)}</span>
+            </li>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-mono text-xs text-[var(--muted-foreground)] tabular-nums">${esc(task.id)} · ${esc(task.source)}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="${pm.badge} text-xs px-2 py-0.5 rounded-full font-medium">${esc(pm.label)}</span>
+                  <span class="${sm.badge} text-xs px-2 py-0.5 rounded-full font-medium">${esc(sm.label)}</span>
+                </div>
+              </div>
+              <h2 class="text-sm sm:text-base font-semibold leading-snug">${esc(task.title)}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${esc(task.desc)}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="surface-subtle rounded-lg p-2.5">
+                <div class="text-[var(--muted-foreground)]">Loại tác vụ</div>
+                <div class="font-medium mt-0.5">${esc(cm.label)}</div>
+              </div>
+              <div class="surface-subtle rounded-lg p-2.5">
+                <div class="text-[var(--muted-foreground)]">Agent phụ trách</div>
+                <div class="font-medium mt-0.5">${currentAgent ? esc(currentAgent.name) : 'Chưa phân công'}</div>
+              </div>
+            </div>
+
+            <div class="surface-subtle rounded-lg p-2.5 text-xs space-y-1">
+              <div class="font-medium text-[var(--foreground)]">Lý do định tuyến hiện tại</div>
+              <div class="text-[var(--muted-foreground)]">${esc(task.routeReason)}</div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Đề xuất Agent phù hợp</h3>
+                <button type="button" class="btn-auto-route-one text-xs font-medium" style="color: var(--primary);" data-task-id="${task.id}" ${task.status === 'completed' ? 'disabled' : ''}>
+                  Tự động chọn
+                </button>
+              </div>
+              <div class="space-y-2">${recItems}</div>
+            </div>
+
+            <div class="space-y-1.5 border-t border-[var(--border)] pt-3">
+              <label class="block text-xs font-medium text-[var(--muted-foreground)]" for="${isMobile ? 'm-' : 'd-'}override-note">Ghi chú phân công thủ công</label>
+              <div class="flex gap-2">
+                <input id="${isMobile ? 'm-' : 'd-'}override-note" type="text" placeholder="VD: Ưu tiên xử lý gấp..." class="input-control flex-1 rounded-lg px-2.5 py-1.5 text-xs" />
+                <select id="${isMobile ? 'm-' : 'd-'}override-agent" class="input-control rounded-lg px-2 py-1.5 text-xs max-w-[130px]" ${task.status === 'completed' ? 'disabled' : ''}>
+                  ${state.agents.map(a => `<option value="${a.id}" ${task.agentId === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
+                </select>
+              </div>
+              <button type="button" class="btn-apply-override btn-secondary w-full rounded-lg py-1.5 text-xs font-medium" data-prefix="${isMobile ? 'm-' : 'd-'}" data-task-id="${task.id}" ${task.status === 'completed' ? 'disabled' : ''}>
+                Áp dụng chuyển giao thủ công
+              </button>
+            </div>
+
+            <div class="space-y-2 border-t border-[var(--border)] pt-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-[var(--muted-foreground)]">Tiến trình thực thi</span>
+                <span class="tabular-nums font-medium">${task.progress}%</span>
+              </div>
+              <ul class="space-y-1.5">${stepsHTML}</ul>
+            </div>
+
+            <div class="flex flex-wrap gap-2 border-t border-[var(--border)] pt-3">
+              ${task.status === 'failed' || task.status === 'needs_review' ? `
+                <button type="button" class="btn-task-action btn-primary rounded-lg px-3 py-1.5 text-xs font-medium" data-action="retry" data-task-id="${task.id}">Chạy lại tác vụ</button>
+              ` : ''}
+              ${task.status === 'running' || task.status === 'needs_review' ? `
+                <button type="button" class="btn-task-action btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium" data-action="complete" data-task-id="${task.id}">Đánh dấu hoàn thành</button>
+                <button type="button" class="btn-task-action btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium" data-action="requeue" data-task-id="${task.id}">Đưa về hàng chờ</button>
+              ` : ''}
+              ${task.status === 'completed' ? `
+                <button type="button" class="btn-task-action btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium" data-action="reopen" data-task-id="${task.id}">Mở lại</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDetailPanel() {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0] || null;
+        if (task) state.selectedTaskId = task.id;
+        document.getElementById('task-detail-content').innerHTML = buildDetailHTML(task, false);
+        const mobileModal = document.getElementById('mobile-detail-modal');
+        if (!mobileModal.classList.contains('hidden')) {
+          document.getElementById('mobile-detail-content').innerHTML = buildDetailHTML(task, true);
+        }
+      }
+
+      function renderAgents() {
+        const grid = document.getElementById('agents-grid');
+        grid.innerHTML = state.agents.map(a => {
+          const load = getAgentLoad(a.id);
+          const util = getAgentUtilization(a);
+          const isReady = a.status === 'ready';
+          const barColor = util >= 90 ? 'var(--error)' : util >= 70 ? 'var(--warning)' : 'var(--primary)';
+
+          return `
+            <div class="surface-card rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-semibold text-sm truncate">${esc(a.name)}</span>
+                      <span class="badge-neutral text-xs px-1.5 py-0.5 rounded-md">${esc(a.tier)}</span>
+                    </div>
+                    <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(a.role)}</p>
+                  </div>
+                  <span class="${isReady ? 'badge-success' : 'badge-warning'} text-xs px-2 py-0.5 rounded-full font-medium shrink-0">
+                    ${isReady ? 'Sẵn sàng' : 'Tạm nghỉ'}
+                  </span>
+                </div>
+
+                <div class="text-xs text-[var(--muted-foreground)]">Nhóm: <span class="text-[var(--foreground)] font-medium">${esc(a.pool)}</span></div>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs tabular-nums">
+                    <span class="text-[var(--muted-foreground)]">Tải hiện tại</span>
+                    <span class="font-medium">${load}/${a.capacity} tác vụ (${util}%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--border);">
+                    <div class="h-full rounded-full transition-all duration-300" style="width:${util}%; background-color:${barColor};"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5">
+                  ${a.skills.map(s => `<span class="badge-neutral text-xs px-1.5 py-0.5 rounded-md">${esc(s)}</span>`).join('')}
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border)] text-xs tabular-nums">
+                  <div>
+                    <div class="text-[var(--muted-foreground)]">SLA</div>
+                    <div class="font-semibold">${a.successRate}%</div>
+                  </div>
+                  <div>
+                    <div class="text-[var(--muted-foreground)]">Tốc độ</div>
+                    <div class="font-semibold">${a.avgSec}s</div>
+                  </div>
+                  <div>
+                    <div class="text-[var(--muted-foreground)]">Hôm nay</div>
+                    <div class="font-semibold">${a.completedToday}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" class="btn-toggle-agent ${isReady ? 'btn-secondary' : 'btn-primary'} flex-1 rounded-lg py-1.5 text-xs font-medium" data-agent-id="${a.id}">
+                  ${isReady ? 'Tạm nghỉ' : 'Kích hoạt lại'}
+                </button>
+                <button type="button" class="btn-view-agent-tasks btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium" data-agent-id="${a.id}">
+                  Xem việc (${load})
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderRules() {
+        const list = document.getElementById('rules-list');
+        list.innerHTML = state.rules.map((r, i) => {
+          const catLabel = r.category === 'any' ? 'Tất cả loại' : CATEGORY_META[r.category].label;
+          const priLabel = r.priority === 'any' ? 'Mọi ưu tiên' : PRIORITY_META[r.priority].label;
+          return `
+            <div class="surface-card rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${!r.enabled ? 'opacity-65' : ''}">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs px-1.5 py-0.5 rounded surface-subtle tabular-nums">#${i + 1} · ${esc(r.id)}</span>
+                  <span class="font-semibold text-sm">${esc(r.name)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap text-xs">
+                  <span class="badge-neutral px-2 py-0.5 rounded-full">Loại: ${esc(catLabel)}</span>
+                  <span class="badge-neutral px-2 py-0.5 rounded-full">Ưu tiên: ${esc(priLabel)}</span>
+                  <span class="badge-primary px-2 py-0.5 rounded-full">${esc(STRATEGY_LABEL[r.strategy])}</span>
+                  ${r.targetPool !== 'any' ? `<span class="badge-chart-2 px-2 py-0.5 rounded-full">Nhóm: ${esc(r.targetPool)}</span>` : ''}
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] tabular-nums">Đã khớp: ${r.matches} tác vụ</div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" class="btn-rule-move btn-secondary rounded-lg px-2 py-1 text-xs" data-idx="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} title="Tăng độ ưu tiên">↑</button>
+                <button type="button" class="btn-rule-move btn-secondary rounded-lg px-2 py-1 text-xs" data-idx="${i}" data-dir="1" ${i === state.rules.length - 1 ? 'disabled' : ''} title="Giảm độ ưu tiên">↓</button>
+                <button type="button" role="switch" aria-checked="${r.enabled}" class="btn-rule-toggle switch-track ${r.enabled ? 'on' : ''} relative inline-flex h-5 w-9 items-center rounded-full shrink-0" data-rule-id="${r.id}" aria-label="Bật/tắt quy tắc ${esc(r.name)}">
+                  <span class="switch-thumb inline-block h-3.5 w-3.5 rounded-full"></span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderFlow() {
+        const wrap = document.getElementById('flow-svg-wrap');
+        const pools = ['Kỹ thuật', 'Khách hàng', 'Dữ liệu', 'Nội dung & QA'];
+        const queuedCount = state.tasks.filter(t => t.status === 'queued').length;
+        const activeRules = state.rules.filter(r => r.enabled).length;
+        const pausedClass = state.simRunning ? '' : 'paused';
+
+        const sources = [
+          { label: 'Webhook / API', count: state.tasks.filter(t => t.source === 'API').length, y: 70 },
+          { label: 'Chat / Ticket', count: state.tasks.filter(t => t.source === 'Chat').length, y: 150 },
+          { label: 'Lịch trình', count: state.tasks.filter(t => t.source === 'Schedule').length, y: 230 },
+          { label: 'Nhập thủ công', count: state.tasks.filter(t => t.source === 'Manual').length, y: 310 }
+        ];
+
+        const poolNodes = pools.map((p, idx) => {
+          const poolAgents = state.agents.filter(a => a.pool === p);
+          const readyCount = poolAgents.filter(a => a.status === 'ready').length;
+          const load = poolAgents.reduce((s, a) => s + getAgentLoad(a.id), 0);
+          const cap = poolAgents.reduce((s, a) => s + a.capacity, 0);
+          const catKey = Object.keys(CATEGORY_META).find(k => CATEGORY_META[k].pool === p) || 'code';
+          return { name: p, readyCount, total: poolAgents.length, load, cap, catKey, y: 70 + idx * 80 };
+        });
+
+        const sourceEdges = sources.map(s =>
+          `<path class="flow-edge ${pausedClass}" d="M 190 ${s.y} C 245 ${s.y}, 245 190, 295 190" fill="none" stroke="var(--primary)" stroke-width="2" />`
+        ).join('');
+
+        const routerEdges = poolNodes.map(p =>
+          `<path class="flow-edge ${pausedClass}" d="M 545 190 C 598 190, 598 ${p.y}, 650 ${p.y}" fill="none" stroke="${p.load > 0 ? 'var(--success)' : 'var(--border)'}" stroke-width="${p.load > 0 ? 2.5 : 1.5}" />`
+        ).join('');
+
+        const sourceRects = sources.map(s => `
+          <g>
+            <rect x="20" y="${s.y - 26}" width="170" height="52" rx="10" fill="var(--content)" stroke="var(--border)" stroke-width="1.2" />
+            <text x="36" y="${s.y - 4}" fill="var(--foreground)" font-size="13" font-weight="600">${esc(s.label)}</text>
+            <text x="36" y="${s.y + 15}" fill="var(--muted-foreground)" font-size="12">${s.count} tác vụ trong luồng</text>
+          </g>
+        `).join('');
+
+        const poolRects = poolNodes.map(p => `
+          <g class="flow-pool-node" data-cat="${p.catKey}" style="cursor:pointer;">
+            <rect x="650" y="${p.y - 30}" width="230" height="60" rx="10" fill="var(--content)" stroke="var(--border)" stroke-width="1.3" />
+            <text x="668" y="${p.y - 6}" fill="var(--foreground)" font-size="13" font-weight="600">${esc(p.name)}</text>
+            <text x="668" y="${p.y + 14}" fill="var(--muted-foreground)" font-size="12">${p.readyCount}/${p.total} sẵn sàng · Tải ${p.load}/${p.cap}</text>
+            <circle cx="858" cy="${p.y}" r="6" fill="${p.readyCount > 0 ? 'var(--success)' : 'var(--warning)'}" />
+          </g>
+        `).join('');
+
+        wrap.innerHTML = `
+          <svg viewBox="0 0 900 380" class="w-full min-w-[680px] h-auto" role="img" aria-label="Sơ đồ luồng định tuyến tác vụ">
+            ${sourceEdges}
+            ${routerEdges}
+            ${sourceRects}
+
+            <g>
+              <rect x="295" y="128" width="250" height="124" rx="14" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+              <text x="420" y="160" text-anchor="middle" fill="var(--foreground)" font-size="14" font-weight="700">Bộ Điều Phối Trung Tâm</text>
+              <text x="420" y="182" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${state.autoRoute ? 'Chế độ: Tự động' : 'Chế độ: Thủ công'}</text>
+              <text x="420" y="206" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="600">${activeRules} quy tắc đang bật</text>
+              <text x="420" y="228" text-anchor="middle" fill="var(--warning)" font-size="12">${queuedCount} tác vụ chờ phân công</text>
+            </g>
+
+            ${poolRects}
+          </svg>
+        `;
+      }
+
+      function renderLogs() {
+        const filtered = state.logFilter === 'all' ? state.logs : state.logs.filter(l => l.type === state.logFilter);
+        document.getElementById('log-count').textContent = `${filtered.length} sự kiện`;
+        const typeMeta = {
+          auto: { label: 'Tự động', badge: 'badge-primary' },
+          manual: { label: 'Thủ công', badge: 'badge-warning' },
+          system: { label: 'Hệ thống', badge: 'badge-neutral' }
+        };
+        document.getElementById('logs-list').innerHTML = filtered.map(l => {
+          const m = typeMeta[l.type] || typeMeta.system;
+          return `
+            <li class="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 text-xs sm:text-sm">
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono text-xs text-[var(--muted-foreground)] tabular-nums">${esc(l.time)}</span>
+                <span class="${m.badge} text-xs px-2 py-0.5 rounded-full font-medium">${m.label}</span>
+              </div>
+              <span class="text-[var(--foreground)] min-w-0">${esc(l.text)}</span>
+            </li>
+          `;
+        }).join('') || `<li class="px-4 py-8 text-center text-xs text-[var(--muted-foreground)]">Chưa có sự kiện nào trong nhóm này.</li>`;
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderAgentSelectOptions();
+        renderTaskTable();
+        renderDetailPanel();
+        if (state.activeTab === 'agents') renderAgents();
+        if (state.activeTab === 'rules') renderRules();
+        if (state.activeTab === 'flow') renderFlow();
+        if (state.activeTab === 'logs') renderLogs();
+        saveState();
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        ['dispatch', 'agents', 'rules', 'flow', 'logs'].forEach(name => {
+          document.getElementById(`panel-${name}`).classList.toggle('hidden', name !== tab);
+        });
+        renderAll();
+      }
+
+      // ---------- Event Listeners ----------
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      let resetArmedTimer = null;
+      const resetDemoBtn = document.getElementById('btn-reset-demo');
+      resetDemoBtn.addEventListener('click', () => {
+        if (!resetArmedTimer) {
+          resetDemoBtn.textContent = 'Xác nhận đặt lại?';
+          resetDemoBtn.classList.add('badge-error');
+          resetArmedTimer = setTimeout(() => {
+            resetDemoBtn.textContent = 'Đặt lại dữ liệu mẫu';
+            resetDemoBtn.classList.remove('badge-error');
+            resetArmedTimer = null;
+          }, 3500);
+          return;
+        }
+        clearTimeout(resetArmedTimer);
+        resetArmedTimer = null;
+        resetDemoBtn.textContent = 'Đặt lại dữ liệu mẫu';
+        resetDemoBtn.classList.remove('badge-error');
+        resetDemoState();
+      });
+
+      document.getElementById('toggle-autoroute').addEventListener('click', () => {
+        state.autoRoute = !state.autoRoute;
+        syncHeaderControls();
+        addLog('system', `Đã chuyển chế độ điều phối sang: ${state.autoRoute ? 'Tự động định tuyến' : 'Thủ công'}.`);
+        showToast(state.autoRoute ? 'Đã bật định tuyến tự động' : 'Đã chuyển sang điều phối thủ công', 'success');
+        renderAll();
+      });
+
+      document.getElementById('btn-toggle-sim').addEventListener('click', () => {
+        state.simRunning = !state.simRunning;
+        syncHeaderControls();
+        saveState();
+        if (state.activeTab === 'flow') renderFlow();
+      });
+
+      document.getElementById('btn-toggle-filters').addEventListener('click', () => {
+        document.getElementById('filter-row').classList.toggle('hidden');
+      });
+
+      document.getElementById('filter-search').addEventListener('input', e => {
+        state.filters.search = e.target.value;
+        renderTaskTable();
+      });
+      ['status', 'priority', 'category', 'agent'].forEach(k => {
+        document.getElementById(`filter-${k}`).addEventListener('change', e => {
+          state.filters[k] = e.target.value;
+          renderTaskTable();
+        });
+      });
+
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        state.filters = { search: '', status: 'all', priority: 'all', category: 'all', agent: 'all' };
+        document.getElementById('filter-search').value = '';
+        ['status', 'priority', 'category', 'agent'].forEach(k => {
+          document.getElementById(`filter-${k}`).value = 'all';
+        });
+        renderTaskTable();
+      });
+
+      document.getElementById('btn-auto-assign-all').addEventListener('click', () => {
+        const queued = state.tasks.filter(t => t.status === 'queued')
+          .sort((a, b) => PRIORITY_META[b.priority].weight - PRIORITY_META[a.priority].weight);
+        let count = 0;
+        queued.forEach(t => { if (assignTaskAuto(t, true)) count++; });
+        if (count > 0) {
+          showToast(`Đã tự động phân công ${count}/${queued.length} tác vụ theo quy tắc`, 'success');
+        } else {
+          showToast('Không còn agent trống tải để nhận thêm tác vụ.', 'warning');
+        }
+        renderAll();
+      });
+
+      // Delegated task table events
+      document.getElementById('task-tbody').addEventListener('change', e => {
+        if (e.target.classList.contains('inline-assign')) {
+          const task = state.tasks.find(t => t.id === e.target.dataset.taskId);
+          if (task) assignTaskManual(task, e.target.value, 'Chọn nhanh từ bảng');
+        }
+      });
+
+      document.getElementById('task-tbody').addEventListener('click', e => {
+        if (e.target.closest('[data-stop-row]')) return;
+        const row = e.target.closest('tr[data-task-id]');
+        if (!row) return;
+        state.selectedTaskId = row.dataset.taskId;
+        renderTaskTable();
+        renderDetailPanel();
+        if (window.innerWidth < 1024) {
+          document.getElementById('mobile-detail-modal').classList.remove('hidden');
+          renderDetailPanel();
+        }
+      });
+
+      document.getElementById('btn-close-mobile-detail').addEventListener('click', () => {
+        document.getElementById('mobile-detail-modal').classList.add('hidden');
+      });
+
+      // Delegated detail panel actions (both desktop and mobile)
+      function handleDetailClick(e) {
+        const quickBtn = e.target.closest('.btn-quick-assign');
+        if (quickBtn) {
+          const task = state.tasks.find(t => t.id === quickBtn.dataset.taskId);
+          if (task) assignTaskManual(task, quickBtn.dataset.agentId, 'Chọn theo gợi ý phù hợp');
+          return;
+        }
+        const autoOneBtn = e.target.closest('.btn-auto-route-one');
+        if (autoOneBtn) {
+          const task = state.tasks.find(t => t.id === autoOneBtn.dataset.taskId);
+          if (task) { assignTaskAuto(task, false); renderAll(); }
+          return;
+        }
+        const overrideBtn = e.target.closest('.btn-apply-override');
+        if (overrideBtn) {
+          const prefix = overrideBtn.dataset.prefix;
+          const task = state.tasks.find(t => t.id === overrideBtn.dataset.taskId);
+          const agentId = document.getElementById(`${prefix}override-agent`)?.value;
+          const note = document.getElementById(`${prefix}override-note`)?.value.trim();
+          if (task && agentId) assignTaskManual(task, agentId, note);
+          return;
+        }
+        const actionBtn = e.target.closest('.btn-task-action');
+        if (actionBtn) {
+          const task = state.tasks.find(t => t.id === actionBtn.dataset.taskId);
+          if (!task) return;
+          const act = actionBtn.dataset.action;
+          if (act === 'retry') {
+            task.status = 'running';
+            task.progress = 15;
+            addLog('manual', `Khởi chạy lại ${task.id}.`);
+            showToast(`Đang chạy lại ${task.id}`, 'success');
+          } else if (act === 'complete') {
+            task.status = 'completed';
+            task.progress = 100;
+            const ag = getAgentById(task.agentId);
+            if (ag) ag.completedToday++;
+            addLog('system', `${task.id} đã hoàn thành${ag ? ` bởi ${ag.name}` : ''}.`);
+            showToast(`Đã hoàn thành ${task.id}`, 'success');
+          } else if (act === 'requeue') {
+            assignTaskManual(task, '', '');
+            return;
+          } else if (act === 'reopen') {
+            task.status = 'queued';
+            task.agentId = null;
+            task.progress = 0;
+            addLog('manual', `Mở lại ${task.id} và đưa vào hàng chờ.`);
+          }
+          renderAll();
+        }
+      }
+      document.getElementById('task-detail-content').addEventListener('click', handleDetailClick);
+      document.getElementById('mobile-detail-content').addEventListener('click', handleDetailClick);
+
+      // Agents tab events
+      document.getElementById('agents-grid').addEventListener('click', e => {
+        const toggleBtn = e.target.closest('.btn-toggle-agent');
+        if (toggleBtn) {
+          const ag = getAgentById(toggleBtn.dataset.agentId);
+          if (!ag) return;
+          ag.status = ag.status === 'ready' ? 'paused' : 'ready';
+          addLog('system', `${ag.name} chuyển trạng thái sang ${ag.status === 'ready' ? 'Sẵn sàng' : 'Tạm nghỉ'}.`);
+          showToast(`${ag.name}: ${ag.status === 'ready' ? 'Sẵn sàng nhận việc' : 'Đã tạm nghỉ'}`, ag.status === 'ready' ? 'success' : 'warning');
+          renderAll();
+          return;
+        }
+        const viewBtn = e.target.closest('.btn-view-agent-tasks');
+        if (viewBtn) {
+          state.filters.agent = viewBtn.dataset.agentId;
+          document.getElementById('filter-agent').value = state.filters.agent;
+          switchTab('dispatch');
+        }
+      });
+
+      // Rules tab events
+      document.getElementById('rules-list').addEventListener('click', e => {
+        const toggle = e.target.closest('.btn-rule-toggle');
+        if (toggle) {
+          const r = state.rules.find(x => x.id === toggle.dataset.ruleId);
+          if (r) {
+            r.enabled = !r.enabled;
+            addLog('system', `Quy tắc ${r.id} (${r.name}) đã ${r.enabled ? 'bật' : 'tắt'}.`);
+            renderAll();
+          }
+          return;
+        }
+        const move = e.target.closest('.btn-rule-move');
+        if (move) {
+          const idx = Number(move.dataset.idx);
+          const dir = Number(move.dataset.dir);
+          const target = idx + dir;
+          if (target >= 0 && target < state.rules.length) {
+            const temp = state.rules[idx];
+            state.rules[idx] = state.rules[target];
+            state.rules[target] = temp;
+            saveState();
+            renderRules();
+          }
+        }
+      });
+
+      document.getElementById('btn-run-rule-test').addEventListener('click', () => {
+        const dummy = {
+          category: document.getElementById('sim-category').value,
+          priority: document.getElementById('sim-priority').value,
+          skills: document.getElementById('sim-skills').value.split(',').map(s => s.trim()).filter(Boolean)
+        };
+        const decision = computeRoutingDecision(dummy, false);
+        const box = document.getElementById('rule-test-result');
+        if (!decision.chosen) {
+          box.innerHTML = `<div class="font-medium" style="color: var(--error);">Không tìm thấy agent trống tải</div><div class="text-[var(--muted-foreground)]">${esc(decision.reason)}</div>`;
+          return;
+        }
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">Kết quả: ${esc(decision.chosen.agent.name)}</span>
+            <span class="badge-success px-2 py-0.5 rounded-full font-medium tabular-nums">${decision.chosen.score}% phù hợp</span>
+          </div>
+          <div class="text-[var(--muted-foreground)]">${esc(decision.reason)}</div>
+        `;
+      });
+
+      // Flow node click to jump & filter
+      document.getElementById('flow-svg-wrap').addEventListener('click', e => {
+        const node = e.target.closest('.flow-pool-node');
+        if (!node) return;
+        state.filters.category = node.dataset.cat;
+        document.getElementById('filter-category').value = state.filters.category;
+        switchTab('dispatch');
+      });
+
+      // Logs filter
+      document.querySelectorAll('.log-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.logFilter = btn.dataset.logFilter;
+          document.querySelectorAll('.log-filter-btn').forEach(b => {
+            const active = b.dataset.logFilter === state.logFilter;
+            b.className = `log-filter-btn ${active ? 'btn-primary' : 'btn-secondary'} rounded-lg px-3 py-1.5 text-xs font-medium`;
+          });
+          renderLogs();
+        });
+      });
+
+      // Modals
+      const newTaskModal = document.getElementById('modal-new-task');
+      function openNewTask() {
+        renderAgentSelectOptions();
+        newTaskModal.classList.remove('hidden');
+        document.getElementById('nt-title').focus();
+      }
+      function closeNewTask() { newTaskModal.classList.add('hidden'); }
+      document.getElementById('btn-new-task').addEventListener('click', openNewTask);
+      document.getElementById('btn-new-task-mobile').addEventListener('click', openNewTask);
+      document.getElementById('btn-close-new-task').addEventListener('click', closeNewTask);
+      document.getElementById('btn-cancel-new-task').addEventListener('click', closeNewTask);
+
+      document.getElementById('form-new-task').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('nt-title').value.trim();
+        if (!title) return;
+        const category = document.getElementById('nt-category').value;
+        const priority = document.getElementById('nt-priority').value;
+        const skillsRaw = document.getElementById('nt-skills').value.trim();
+        const skills = skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : CATEGORY_META[category].defaultSkills.slice(0, 2);
+        const source = document.getElementById('nt-source').value;
+        const assignVal = document.getElementById('nt-assign').value;
+        const desc = document.getElementById('nt-desc').value.trim() || 'Tác vụ mới được tạo từ trung tâm điều phối.';
+
+        const newTask = {
+          id: `TSK-${state.nextTaskNum++}`,
+          title, category, priority, status: 'queued', agentId: null,
+          skills, source, progress: 0, slaMin: priority === 'critical' ? 15 : 45, elapsedMin: 0,
+          desc,
+          routeReason: 'Mới tiếp nhận.',
+          steps: ['Tiếp nhận yêu cầu', 'Phân tích đầu vào', 'Thực thi xử lý', 'Xác minh kết quả']
+        };
+        state.tasks.unshift(newTask);
+        state.selectedTaskId = newTask.id;
+
+        if (assignVal === '__auto__') {
+          assignTaskAuto(newTask, false);
+        } else if (assignVal !== '__queue__') {
+          assignTaskManual(newTask, assignVal, 'Gán khi khởi tạo');
+        } else {
+          addLog('system', `Đã tạo ${newTask.id} và giữ tại hàng chờ.`);
+          showToast(`Đã thêm ${newTask.id} vào hàng chờ`, 'success');
+        }
+
+        e.target.reset();
+        closeNewTask();
+        switchTab('dispatch');
+      });
+
+      const newRuleModal = document.getElementById('modal-new-rule');
+      function closeNewRule() { newRuleModal.classList.add('hidden'); }
+      document.getElementById('btn-new-rule').addEventListener('click', () => {
+        newRuleModal.classList.remove('hidden');
+        document.getElementById('nr-name').focus();
+      });
+      document.getElementById('btn-close-new-rule').addEventListener('click', closeNewRule);
+      document.getElementById('btn-cancel-new-rule').addEventListener('click', closeNewRule);
+
+      document.getElementById('form-new-rule').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('nr-name').value.trim();
+        if (!name) return;
+        const rule = {
+          id: `R-0${state.nextRuleNum++}`,
+          name,
+          enabled: true,
+          category: document.getElementById('nr-category').value,
+          priority: document.getElementById('nr-priority').value,
+          strategy: document.getElementById('nr-strategy').value,
+          targetPool: document.getElementById('nr-target-pool').value,
+          matches: 0
+        };
+        // Insert near top so user sees new rule take effect promptly (before default rule)
+        const insertAt = Math.max(0, state.rules.length - 1);
+        state.rules.splice(insertAt, 0, rule);
+        addLog('system', `Đã thêm quy tắc định tuyến mới: ${rule.id} (${rule.name}).`);
+        showToast(`Đã lưu quy tắc ${rule.id}`, 'success');
+        e.target.reset();
+        closeNewRule();
+        renderAll();
+      });
+
+      // Escape key closes overlays
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeNewTask();
+          closeNewRule();
+          closeSyncModal();
+          document.getElementById('mobile-detail-modal').classList.add('hidden');
+        }
+      });
+
+      // ---------- Live Simulation Loop ----------
+      const SAMPLE_INCOMING = [
+        { title: 'Kiểm tra log cảnh báo API thanh toán', category: 'code', priority: 'high', source: 'API', skills: ['Python', 'API'] },
+        { title: 'Tóm tắt 30 email phản hồi khách hàng VIP', category: 'content', priority: 'normal', source: 'Schedule', skills: ['Tiếng Việt', 'Tóm tắt'] },
+        { title: 'Hỗ trợ khách tra cứu trạng thái bảo hành', category: 'support', priority: 'normal', source: 'Chat', skills: ['Tiếng Việt', 'CRM'] },
+        { title: 'Cập nhật dự báo nhu cầu tuần kế tiếp', category: 'analytics', priority: 'high', source: 'Schedule', skills: ['SQL', 'Báo cáo'] },
+        { title: 'Rà soát tuân thủ nội dung quảng cáo mới', category: 'review', priority: 'normal', source: 'API', skills: ['Kiểm duyệt', 'Chính sách'] }
+      ];
+      let sampleIdx = 0;
+
+      setInterval(() => {
+        if (!state.simRunning) return;
+        let changed = false;
+
+        // Progress running tasks
+        state.tasks.forEach(t => {
+          if (t.status === 'running') {
+            const step = 6 + Math.floor(Math.random() * 9);
+            t.progress = Math.min(100, t.progress + step);
+            changed = true;
+            if (t.progress >= 100) {
+              t.status = 'completed';
+              const ag = getAgentById(t.agentId);
+              if (ag) ag.completedToday++;
+              addLog('system', `${t.id} đã hoàn thành${ag ? ` bởi ${ag.name}` : ''}.`);
+            }
+          }
+        });
+
+        // Auto-route queued tasks if enabled
+        if (state.autoRoute) {
+          const queued = state.tasks.filter(t => t.status === 'queued')
+            .sort((a, b) => PRIORITY_META[b.priority].weight - PRIORITY_META[a.priority].weight);
+          if (queued.length > 0 && Math.random() < 0.65) {
+            if (assignTaskAuto(queued[0], true)) changed = true;
+          }
+        }
+
+        // Occasionally inject a new task to keep the board lively (capped at 18 tasks)
+        const activeCount = state.tasks.filter(t => t.status !== 'completed').length;
+        if (activeCount < 9 && Math.random() < 0.28) {
+          const tpl = SAMPLE_INCOMING[sampleIdx++ % SAMPLE_INCOMING.length];
+          const task = {
+            id: `TSK-${state.nextTaskNum++}`,
+            title: tpl.title,
+            category: tpl.category,
+            priority: tpl.priority,
+            status: 'queued',
+            agentId: null,
+            skills: tpl.skills.slice(),
+            source: tpl.source,
+            progress: 0,
+            slaMin: 30,
+            elapsedMin: 0,
+            desc: 'Tác vụ phát sinh tự động từ luồng mô phỏng thời gian thực.',
+            routeReason: 'Mới tiếp nhận từ luồng mô phỏng.',
+            steps: ['Tiếp nhận yêu cầu', 'Phân tích dữ liệu', 'Thực thi xử lý', 'Hoàn tất đầu ra']
+          };
+          state.tasks.unshift(task);
+          addLog('system', `Tiếp nhận tác vụ mới ${task.id}: ${task.title}.`);
+          if (state.autoRoute) assignTaskAuto(task, true);
+          changed = true;
+        }
+
+        if (changed) renderAll();
+      }, 3500);
+
+      // ---------- Theme Toggle (Light / Dark) ----------
+      const rootEl = document.documentElement;
+      const themeIcon = document.getElementById('theme-icon');
+
+      function getEffectiveTheme() {
+        const attr = rootEl.getAttribute('data-theme');
+        if (attr === 'dark' || attr === 'light') return attr;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function applyTheme(mode) {
+        if (mode === 'dark' || mode === 'light') {
+          rootEl.setAttribute('data-theme', mode);
+          try { localStorage.setItem(THEME_KEY, mode); } catch (err) {}
+        }
+        themeIcon.textContent = getEffectiveTheme() === 'dark' ? '☀️' : '🌙';
+      }
+
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+        else themeIcon.textContent = getEffectiveTheme() === 'dark' ? '☀️' : '🌙';
+      } catch (err) {
+        themeIcon.textContent = getEffectiveTheme() === 'dark' ? '☀️' : '🌙';
+      }
+
+      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+        applyTheme(getEffectiveTheme() === 'dark' ? 'light' : 'dark');
+      });
+
+      // ---------- Sync & Share (JSON + GitHub Contents API) ----------
+      const syncModal = document.getElementById('modal-sync');
+      const syncFeedback = document.getElementById('sync-feedback');
+      const syncStatusBadge = document.getElementById('sync-status-badge');
+      const syncMetaSource = document.getElementById('sync-meta-source');
+      const syncMetaUpdated = document.getElementById('sync-meta-updated');
+      const syncMetaBy = document.getElementById('sync-meta-by');
+      const syncMetaSha = document.getElementById('sync-meta-sha');
+
+      const ghRepoInput = document.getElementById('gh-repo');
+      const ghBranchInput = document.getElementById('gh-branch');
+      const ghPathInput = document.getElementById('gh-path');
+      const ghActorInput = document.getElementById('gh-actor');
+      const ghTokenInput = document.getElementById('gh-token');
+
+      const SOURCE_LABEL_MAP = {
+        local: { text: 'Lưu cục bộ', cls: 'badge-neutral' },
+        repo_json: { text: 'Đã tải state.json', cls: 'badge-primary' },
+        import: { text: 'Đã nhập JSON', cls: 'badge-warning' },
+        github: { text: 'Đồng bộ GitHub', cls: 'badge-success' }
+      };
+
+      function formatSyncTime(iso) {
+        if (!iso) return 'Chưa đồng bộ';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString('vi-VN');
+      }
+
+      function renderSyncStatus() {
+        const info = SOURCE_LABEL_MAP[syncMeta.source] || SOURCE_LABEL_MAP.local;
+        syncStatusBadge.className = `${info.cls} inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium`;
+        syncStatusBadge.textContent = info.text;
+        syncMetaSource.className = `${info.cls} rounded-full px-2 py-0.5 text-[11px] font-medium`;
+        syncMetaSource.textContent = info.text;
+        syncMetaUpdated.textContent = formatSyncTime(syncMeta.updatedAt);
+        syncMetaBy.textContent = syncMeta.updatedBy || '—';
+        syncMetaSha.textContent = syncMeta.sha ? syncMeta.sha.slice(0, 8) : '—';
+      }
+
+      function showSyncFeedback(msg, kind) {
+        const clsMap = {
+          success: 'badge-success',
+          warning: 'badge-warning',
+          error: 'badge-error',
+          info: 'badge-primary'
+        };
+        syncFeedback.className = `${clsMap[kind] || 'badge-neutral'} rounded-lg px-3 py-2 text-xs leading-relaxed`;
+        syncFeedback.textContent = msg;
+        syncFeedback.classList.remove('hidden');
+      }
+
+      function clearSyncFeedback() {
+        syncFeedback.classList.add('hidden');
+        syncFeedback.textContent = '';
+      }
+
+      function inferGithubRepoFromLocation() {
+        try {
+          const host = window.location.hostname || '';
+          if (host.endsWith('.github.io')) {
+            const owner = host.slice(0, -'.github.io'.length);
+            const parts = window.location.pathname.split('/').filter(Boolean);
+            if (owner && parts.length > 0) return `${owner}/${parts[0]}`;
+          }
+        } catch (err) {}
+        return '';
+      }
+
+      function loadGithubConfig() {
+        try {
+          const raw = localStorage.getItem(GITHUB_CFG_KEY);
+          const cfg = raw ? JSON.parse(raw) : {};
+          ghRepoInput.value = cfg.repo || inferGithubRepoFromLocation();
+          ghBranchInput.value = cfg.branch || 'main';
+          ghPathInput.value = cfg.path || 'data/state.json';
+          ghActorInput.value = cfg.actor || '';
+          ghTokenInput.value = cfg.token || '';
+          return cfg;
+        } catch (err) {
+          ghRepoInput.value = inferGithubRepoFromLocation();
+          ghBranchInput.value = 'main';
+          ghPathInput.value = 'data/state.json';
+          return {};
+        }
+      }
+
+      function getGithubConfigFromForm() {
+        const repo = ghRepoInput.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+        const branch = ghBranchInput.value.trim() || 'main';
+        const path = ghPathInput.value.trim().replace(/^\/+/, '') || 'data/state.json';
+        const actor = ghActorInput.value.trim();
+        const token = ghTokenInput.value.trim();
+        ghRepoInput.value = repo;
+        ghBranchInput.value = branch;
+        ghPathInput.value = path;
+        return { repo, branch, path, actor, token };
+      }
+
+      function saveGithubConfig() {
+        const cfg = getGithubConfigFromForm();
+        try {
+          localStorage.setItem(GITHUB_CFG_KEY, JSON.stringify(cfg));
+        } catch (err) {}
+        return cfg;
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary);
+      }
+
+      function base64ToUtf8(b64) {
+        const binary = atob((b64 || '').replace(/\s+/g, ''));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function openSyncModal() {
+        clearSyncFeedback();
+        loadGithubConfig();
+        renderSyncStatus();
+        syncModal.classList.remove('hidden');
+      }
+
+      function closeSyncModal() {
+        syncModal.classList.add('hidden');
+      }
+
+      document.getElementById('btn-open-sync').addEventListener('click', openSyncModal);
+      document.getElementById('btn-close-sync').addEventListener('click', closeSyncModal);
+      syncModal.addEventListener('click', e => {
+        if (e.target === syncModal) closeSyncModal();
+      });
+
+      // Pull relative data/state.json (works on GitHub Pages & local HTTP server)
+      async function pullRelativeStateJson(silent) {
+        if (window.location.protocol === 'file:') {
+          if (!silent) {
+            showSyncFeedback('Trình duyệt chặn tự đọc file khi mở trực tiếp qua file://. Hãy dùng "Nhập từ file JSON", mở qua GitHub Pages / máy chủ HTTP, hoặc dùng mục "Đồng bộ trực tiếp với GitHub Repo".', 'warning');
+          }
+          return false;
+        }
+        try {
+          const path = (ghPathInput.value.trim() || 'data/state.json').replace(/^\/+/, '');
+          const res = await fetch(`./${path}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          validateAndApplyPayload(data, {
+            source: 'repo_json',
+            updatedAt: data.updatedAt || new Date().toISOString(),
+            updatedBy: data.updatedBy || 'data/state.json',
+            sha: syncMeta.sha
+          });
+          syncHeaderControls();
+          renderAll();
+          renderSyncStatus();
+          if (!silent) {
+            showSyncFeedback(`Đã tải thành công dữ liệu từ ./${path}.`, 'success');
+            showToast('Đã tải dữ liệu từ data/state.json', 'success');
+          }
+          return true;
+        } catch (err) {
+          if (!silent) {
+            showSyncFeedback(`Không tải được data/state.json (${err.message}). Đảm bảo file tồn tại cùng thư mục trên GitHub Pages / HTTP server.`, 'error');
+          }
+          return false;
+        }
+      }
+
+      document.getElementById('btn-pull-local-json').addEventListener('click', () => {
+        pullRelativeStateJson(false);
+      });
+
+      // Export JSON download
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const actor = ghActorInput.value.trim() || syncMeta.updatedBy || 'Người điều phối';
+        const payload = buildStatePayload({ updatedBy: actor });
+        const jsonStr = JSON.stringify(payload, null, 2) + '\n';
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'state.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showSyncFeedback('Đã tải xuống state.json (không chứa token). Bạn có thể gửi file này hoặc tải lên data/state.json trên GitHub.', 'success');
+        showToast('Đã xuất file state.json', 'success');
+      });
+
+      // Copy JSON
+      document.getElementById('btn-copy-json').addEventListener('click', async () => {
+        const actor = ghActorInput.value.trim() || syncMeta.updatedBy || 'Người điều phối';
+        const jsonStr = JSON.stringify(buildStatePayload({ updatedBy: actor }), null, 2);
+        try {
+          await navigator.clipboard.writeText(jsonStr);
+          showSyncFeedback('Đã sao chép JSON vào clipboard.', 'success');
+          showToast('Đã sao chép JSON', 'success');
+        } catch (err) {
+          document.getElementById('textarea-import-json').value = jsonStr;
+          showSyncFeedback('Trình duyệt không cho phép sao chép tự động — JSON đã được dán sẵn vào ô bên dưới để bạn copy thủ công.', 'warning');
+        }
+      });
+
+      // Import from file
+      document.getElementById('input-import-file').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          validateAndApplyPayload(data, {
+            source: 'import',
+            updatedAt: data.updatedAt || new Date().toISOString(),
+            updatedBy: data.updatedBy || `Nhập từ ${file.name}`,
+            sha: null
+          });
+          syncHeaderControls();
+          renderAll();
+          renderSyncStatus();
+          showSyncFeedback(`Đã nhập dữ liệu từ file "${file.name}".`, 'success');
+          showToast(`Đã nhập ${file.name}`, 'success');
+        } catch (err) {
+          showSyncFeedback(`Lỗi nhập file JSON: ${err.message}`, 'error');
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      // Import from pasted JSON
+      document.getElementById('btn-apply-import-json').addEventListener('click', () => {
+        const raw = document.getElementById('textarea-import-json').value.trim();
+        if (!raw) {
+          showSyncFeedback('Hãy dán nội dung JSON vào ô trước khi áp dụng.', 'warning');
+          return;
+        }
+        try {
+          const data = JSON.parse(raw);
+          validateAndApplyPayload(data, {
+            source: 'import',
+            updatedAt: data.updatedAt || new Date().toISOString(),
+            updatedBy: data.updatedBy || 'Nhập từ JSON dán tay',
+            sha: null
+          });
+          syncHeaderControls();
+          renderAll();
+          renderSyncStatus();
+          showSyncFeedback('Đã áp dụng dữ liệu từ JSON.', 'success');
+          showToast('Đã áp dụng dữ liệu JSON', 'success');
+        } catch (err) {
+          showSyncFeedback(`JSON không hợp lệ: ${err.message}`, 'error');
+        }
+      });
+
+      // Save GitHub config locally
+      document.getElementById('btn-gh-save-cfg').addEventListener('click', () => {
+        const cfg = saveGithubConfig();
+        if (!cfg.repo) {
+          showSyncFeedback('Đã lưu cài đặt cục bộ (chưa nhập owner/repo).', 'warning');
+          return;
+        }
+        showSyncFeedback(`Đã lưu cấu hình cho ${cfg.repo} (nhánh ${cfg.branch}) trong localStorage của trình duyệt này.`, 'success');
+      });
+
+      // Clear token
+      document.getElementById('btn-gh-clear-token').addEventListener('click', () => {
+        ghTokenInput.value = '';
+        saveGithubConfig();
+        showSyncFeedback('Đã xóa GitHub Token khỏi trình duyệt.', 'info');
+        showToast('Đã xóa token cục bộ', 'success');
+      });
+
+      function encodeRepoPath(path) {
+        return path.split('/').map(seg => encodeURIComponent(seg)).join('/');
+      }
+
+      function buildGithubApiUrl(cfg) {
+        return `https://api.github.com/repos/${cfg.repo}/contents/${encodeRepoPath(cfg.path)}`;
+      }
+
+      function buildGithubHeaders(token) {
+        const headers = { Accept: 'application/vnd.github+json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        return headers;
+      }
+
+      // Pull from GitHub Contents API
+      async function pullFromGithub() {
+        const cfg = saveGithubConfig();
+        if (!cfg.repo || !cfg.repo.includes('/')) {
+          showSyncFeedback('Vui lòng nhập Repository đúng định dạng owner/repo (ví dụ: gabinhthang-thoi/ai-orchestration-center).', 'warning');
+          return;
+        }
+        showSyncFeedback('Đang kéo dữ liệu từ GitHub...', 'info');
+        try {
+          const url = `${buildGithubApiUrl(cfg)}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+          const res = await fetch(url, { headers: buildGithubHeaders(cfg.token), cache: 'no-store' });
+          if (res.status === 404) {
+            throw new Error(`Không tìm thấy ${cfg.repo}/${cfg.path} (nhánh ${cfg.branch}). Nếu repo là Private, hãy nhập Fine-grained Token có quyền Contents: Read.`);
+          }
+          if (res.status === 401 || res.status === 403) {
+            throw new Error(`Token không hợp lệ hoặc thiếu quyền đọc repository (HTTP ${res.status}).`);
+          }
+          if (!res.ok) {
+            throw new Error(`GitHub API trả về lỗi HTTP ${res.status}.`);
+          }
+          const meta = await res.json();
+          const decoded = base64ToUtf8(meta.content);
+          const data = JSON.parse(decoded);
+          validateAndApplyPayload(data, {
+            source: 'github',
+            updatedAt: data.updatedAt || new Date().toISOString(),
+            updatedBy: data.updatedBy || cfg.repo,
+            sha: meta.sha || null
+          });
+          syncHeaderControls();
+          renderAll();
+          renderSyncStatus();
+          showSyncFeedback(`Đã kéo thành công từ ${cfg.repo}/${cfg.path} (SHA ${(meta.sha || '').slice(0, 8)}).`, 'success');
+          showToast('Đã đồng bộ dữ liệu từ GitHub', 'success');
+        } catch (err) {
+          showSyncFeedback(`Lỗi kéo từ GitHub: ${err.message}`, 'error');
+        }
+      }
+
+      // Push to GitHub Contents API with conflict detection
+      async function pushToGithub() {
+        const cfg = saveGithubConfig();
+        if (!cfg.repo || !cfg.repo.includes('/')) {
+          showSyncFeedback('Vui lòng nhập Repository đúng định dạng owner/repo.', 'warning');
+          return;
+        }
+        if (!cfg.token) {
+          showSyncFeedback('Cần nhập Fine-grained GitHub Token (quyền Contents: Read and write) để đẩy dữ liệu lên GitHub. Hoặc dùng nút "Tải xuống state.json" nếu không muốn dùng token.', 'warning');
+          return;
+        }
+        showSyncFeedback('Đang kiểm tra phiên bản trên GitHub...', 'info');
+        try {
+          const baseUrl = buildGithubApiUrl(cfg);
+          const checkRes = await fetch(`${baseUrl}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, {
+            headers: buildGithubHeaders(cfg.token),
+            cache: 'no-store'
+          });
+          let remoteSha = null;
+          if (checkRes.ok) {
+            const remoteMeta = await checkRes.json();
+            remoteSha = remoteMeta.sha || null;
+            if (syncMeta.sha && remoteSha && remoteSha !== syncMeta.sha) {
+              const proceed = window.confirm(
+                `Phát hiện tài khoản khác vừa cập nhật ${cfg.path} trên GitHub (SHA mới: ${remoteSha.slice(0, 8)}, bản bạn đang giữ: ${syncMeta.sha.slice(0, 8)}).\n\nChọn OK để ghi đè, hoặc Cancel rồi bấm "Kéo từ GitHub" trước.`
+              );
+              if (!proceed) {
+                showSyncFeedback('Đã hủy đẩy để tránh ghi đè dữ liệu của tài khoản khác. Hãy bấm "Kéo từ GitHub" trước.', 'warning');
+                return;
+              }
+            }
+          } else if (checkRes.status !== 404) {
+            throw new Error(`Không kiểm tra được file hiện tại trên GitHub (HTTP ${checkRes.status}).`);
+          }
+
+          const nowIso = new Date().toISOString();
+          const actor = cfg.actor || 'Người điều phối';
+          const payload = buildStatePayload({ updatedAt: nowIso, updatedBy: actor });
+          const jsonText = JSON.stringify(payload, null, 2) + '\n';
+          const body = {
+            message: `chore: cập nhật trạng thái điều phối (${actor})`,
+            content: utf8ToBase64(jsonText),
+            branch: cfg.branch
+          };
+          if (remoteSha) body.sha = remoteSha;
+
+          const putRes = await fetch(baseUrl, {
+            method: 'PUT',
+            headers: {
+              ...buildGithubHeaders(cfg.token),
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+          if (putRes.status === 401 || putRes.status === 403) {
+            throw new Error(`Token không có quyền ghi vào ${cfg.repo} (HTTP ${putRes.status}). Hãy cấp quyền Contents: Read and write cho đúng repo này.`);
+          }
+          if (putRes.status === 409) {
+            throw new Error('Xung đột phiên bản (HTTP 409): file vừa thay đổi trên GitHub. Hãy bấm "Kéo từ GitHub" rồi đẩy lại.');
+          }
+          if (!putRes.ok) {
+            const errBody = await putRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `GitHub API trả về lỗi HTTP ${putRes.status}.`);
+          }
+          const result = await putRes.json();
+          const newSha = result && result.content ? result.content.sha : null;
+          syncMeta.source = 'github';
+          syncMeta.updatedAt = nowIso;
+          syncMeta.updatedBy = actor;
+          syncMeta.sha = newSha;
+          saveState();
+          renderSyncStatus();
+          showSyncFeedback(`Đã đẩy thành công lên ${cfg.repo}/${cfg.path} (nhánh ${cfg.branch}, SHA ${(newSha || '').slice(0, 8)}).`, 'success');
+          showToast('Đã lưu trạng thái lên GitHub', 'success');
+        } catch (err) {
+          showSyncFeedback(`Lỗi đẩy lên GitHub: ${err.message}`, 'error');
+        }
+      }
+
+      document.getElementById('btn-gh-pull').addEventListener('click', pullFromGithub);
+      document.getElementById('btn-gh-push').addEventListener('click', pushToGithub);
+
+      // Initial hydrate & render
+      const hadLocalState = loadState();
+      loadGithubConfig();
+      syncHeaderControls();
+      renderAll();
+      renderSyncStatus();
+      // If a new account/browser opens the hosted site with no local data yet, auto-load shared data/state.json
+      if (!hadLocalState && window.location.protocol !== 'file:') {
+        pullRelativeStateJson(true);
+      }
+    })();
+  </script>
+</body>
+</html>

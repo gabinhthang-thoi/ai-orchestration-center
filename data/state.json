@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-29T18:20:23.865Z",
+  "updatedBy": "Khởi tạo từ agent_orchestration_center.html",
+  "autoRoute": true,
+  "simRunning": false,
+  "selectedTaskId": "TSK-1041",
+  "roundRobinIdx": 0,
+  "nextTaskNum": 1052,
+  "nextRuleNum": 6,
+  "agents": [
+    {
+      "id": "AGT-01",
+      "name": "Coder-Alpha",
+      "role": "Phát triển & Sửa lỗi Backend",
+      "pool": "Kỹ thuật",
+      "skills": [
+        "Python",
+        "API",
+        "SQL",
+        "Testing"
+      ],
+      "capacity": 4,
+      "status": "ready",
+      "successRate": 97.4,
+      "avgSec": 28,
+      "completedToday": 19,
+      "tier": "Pro"
+    },
+    {
+      "id": "AGT-02",
+      "name": "Coder-Beta",
+      "role": "Tự động hóa Frontend & Test",
+      "pool": "Kỹ thuật",
+      "skills": [
+        "TypeScript",
+        "API",
+        "Testing",
+        "CI/CD"
+      ],
+      "capacity": 3,
+      "status": "ready",
+      "successRate": 94.8,
+      "avgSec": 24,
+      "completedToday": 14,
+      "tier": "Standard"
+    },
+    {
+      "id": "AGT-03",
+      "name": "Support-VN1",
+      "role": "Tư vấn & Phản hồi đa kênh",
+      "pool": "Khách hàng",
+      "skills": [
+        "Tiếng Việt",
+        "CRM",
+        "Phân loại",
+        "Tóm tắt"
+      ],
+      "capacity": 5,
+      "status": "ready",
+      "successRate": 96.1,
+      "avgSec": 12,
+      "completedToday": 42,
+      "tier": "Fast"
+    },
+    {
+      "id": "AGT-04",
+      "name": "Support-VN2",
+      "role": "Xử lý khiếu nại & Escalation",
+      "pool": "Khách hàng",
+      "skills": [
+        "Tiếng Việt",
+        "CRM",
+        "Chính sách",
+        "Soạn thảo"
+      ],
+      "capacity": 4,
+      "status": "ready",
+      "successRate": 95.3,
+      "avgSec": 18,
+      "completedToday": 27,
+      "tier": "Standard"
+    },
+    {
+      "id": "AGT-05",
+      "name": "Analyst-01",
+      "role": "Phân tích số liệu & Dự báo",
+      "pool": "Dữ liệu",
+      "skills": [
+        "SQL",
+        "Python",
+        "Báo cáo",
+        "Tài chính"
+      ],
+      "capacity": 3,
+      "status": "ready",
+      "successRate": 98.2,
+      "avgSec": 36,
+      "completedToday": 11,
+      "tier": "Pro"
+    },
+    {
+      "id": "AGT-06",
+      "name": "Analyst-02",
+      "role": "Tổng hợp ETL & BI Dashboard",
+      "pool": "Dữ liệu",
+      "skills": [
+        "SQL",
+        "Báo cáo",
+        "API"
+      ],
+      "capacity": 3,
+      "status": "paused",
+      "successRate": 93.5,
+      "avgSec": 31,
+      "completedToday": 7,
+      "tier": "Standard"
+    },
+    {
+      "id": "AGT-07",
+      "name": "Writer-Pro",
+      "role": "Soạn thảo & Tóm tắt tài liệu",
+      "pool": "Nội dung & QA",
+      "skills": [
+        "Tiếng Việt",
+        "Tóm tắt",
+        "Soạn thảo",
+        "Báo cáo"
+      ],
+      "capacity": 4,
+      "status": "ready",
+      "successRate": 96.9,
+      "avgSec": 16,
+      "completedToday": 23,
+      "tier": "Fast"
+    },
+    {
+      "id": "AGT-08",
+      "name": "Reviewer-QA",
+      "role": "Kiểm duyệt tuân thủ & Bảo mật",
+      "pool": "Nội dung & QA",
+      "skills": [
+        "Kiểm duyệt",
+        "Chính sách",
+        "Testing",
+        "Python"
+      ],
+      "capacity": 3,
+      "status": "ready",
+      "successRate": 98.7,
+      "avgSec": 22,
+      "completedToday": 16,
+      "tier": "Pro"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R-01",
+      "name": "Khẩn cấp ưu tiên độ chính xác cao",
+      "enabled": true,
+      "category": "any",
+      "priority": "critical",
+      "strategy": "highest_accuracy",
+      "targetPool": "any",
+      "matches": 14
+    },
+    {
+      "id": "R-02",
+      "name": "Tác vụ mã nguồn -> Khớp kỹ năng kỹ thuật",
+      "enabled": true,
+      "category": "code",
+      "priority": "any",
+      "strategy": "best_skill",
+      "targetPool": "Kỹ thuật",
+      "matches": 31
+    },
+    {
+      "id": "R-03",
+      "name": "Hỗ trợ khách hàng -> Chia đều Round-Robin",
+      "enabled": true,
+      "category": "support",
+      "priority": "any",
+      "strategy": "round_robin",
+      "targetPool": "Khách hàng",
+      "matches": 68
+    },
+    {
+      "id": "R-04",
+      "name": "Phân tích dữ liệu -> Ưu tiên tải thấp nhất",
+      "enabled": true,
+      "category": "analytics",
+      "priority": "any",
+      "strategy": "least_load",
+      "targetPool": "Dữ liệu",
+      "matches": 19
+    },
+    {
+      "id": "R-05",
+      "name": "Mặc định -> Cân bằng tải toàn cục",
+      "enabled": true,
+      "category": "any",
+      "priority": "any",
+      "strategy": "least_load",
+      "targetPool": "any",
+      "matches": 27
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TSK-1041",
+      "title": "Sửa lỗi timeout webhook thanh toán",
+      "category": "code",
+      "priority": "critical",
+      "status": "queued",
+      "agentId": null,
+      "skills": [
+        "Python",
+        "API",
+        "Testing"
+      ],
+      "source": "API",
+      "progress": 0,
+      "slaMin": 15,
+      "elapsedMin": 4,
+      "desc": "Webhook đối soát bị timeout ở mức 5s khi lưu lượng tăng đột biến. Cần phân tích nguyên nhân, viết bản vá và bổ sung unit test.",
+      "routeReason": "Chưa phân công — đang chờ điều phối thủ công hoặc bật phân công tự động.",
+      "steps": [
+        "Tiếp nhận log lỗi",
+        "Tái hiện timeout",
+        "Đề xuất bản vá",
+        "Chạy kiểm thử hồi quy"
+      ]
+    },
+    {
+      "id": "TSK-1042",
+      "title": "Phân loại 120 ticket khiếu nại giao trễ",
+      "category": "support",
+      "priority": "high",
+      "status": "running",
+      "agentId": "AGT-03",
+      "skills": [
+        "Tiếng Việt",
+        "CRM",
+        "Phân loại"
+      ],
+      "source": "Chat",
+      "progress": 64,
+      "slaMin": 30,
+      "elapsedMin": 11,
+      "desc": "Phân nhóm theo khu vực giao hàng và mức độ ưu tiên để chuyển tổ vận hành.",
+      "routeReason": "Tự động · Khớp quy tắc [R-03] (Round-Robin nhóm Khách hàng).",
+      "steps": [
+        "Đọc dữ liệu ticket",
+        "Gắn nhãn chủ đề",
+        "Xếp mức độ khẩn",
+        "Xuất báo cáo tóm tắt"
+      ]
+    },
+    {
+      "id": "TSK-1043",
+      "title": "Đối soát doanh thu & chi phí token tuần 51",
+      "category": "analytics",
+      "priority": "normal",
+      "status": "running",
+      "agentId": "AGT-05",
+      "skills": [
+        "SQL",
+        "Python",
+        "Báo cáo"
+      ],
+      "source": "Schedule",
+      "progress": 42,
+      "slaMin": 60,
+      "elapsedMin": 19,
+      "desc": "Tổng hợp mức tiêu thụ token theo từng workflow và phát hiện bất thường tăng >20%.",
+      "routeReason": "Tự động · Khớp quy tắc [R-04] (Ít tải nhất nhóm Dữ liệu).",
+      "steps": [
+        "Truy vấn kho dữ liệu",
+        "Chuẩn hóa chỉ số",
+        "Phát hiện ngoại lệ",
+        "Tạo bản tóm tắt điều hành"
+      ]
+    },
+    {
+      "id": "TSK-1044",
+      "title": "Kiểm duyệt chính sách cho chiến dịch email Q1",
+      "category": "review",
+      "priority": "high",
+      "status": "needs_review",
+      "agentId": "AGT-08",
+      "skills": [
+        "Kiểm duyệt",
+        "Chính sách"
+      ],
+      "source": "Manual",
+      "progress": 90,
+      "slaMin": 45,
+      "elapsedMin": 28,
+      "desc": "Phát hiện 2 điều khoản khuyến mãi chưa khớp với phụ lục pháp lý. Chờ người điều phối xác nhận.",
+      "routeReason": "Thủ công · Phân công trực tiếp bởi Quản trị viên.",
+      "steps": [
+        "Quét từ khóa nhạy cảm",
+        "Đối chiếu phụ lục",
+        "Đánh dấu điểm cần sửa",
+        "Xác nhận phê duyệt"
+      ]
+    },
+    {
+      "id": "TSK-1045",
+      "title": "Viết tài liệu hướng dẫn tích hợp API v2",
+      "category": "content",
+      "priority": "normal",
+      "status": "queued",
+      "agentId": null,
+      "skills": [
+        "Tiếng Việt",
+        "Soạn thảo",
+        "API"
+      ],
+      "source": "Manual",
+      "progress": 0,
+      "slaMin": 120,
+      "elapsedMin": 9,
+      "desc": "Biên soạn tài liệu mẫu tiếng Việt kèm ví dụ request/response cho đối tác.",
+      "routeReason": "Chưa phân công.",
+      "steps": [
+        "Thu thập OpenAPI spec",
+        "Soạn khung hướng dẫn",
+        "Bổ sung ví dụ",
+        "Rà soát câu chữ"
+      ]
+    },
+    {
+      "id": "TSK-1046",
+      "title": "Đồng bộ bộ test tự động cho luồng đăng ký",
+      "category": "code",
+      "priority": "normal",
+      "status": "running",
+      "agentId": "AGT-02",
+      "skills": [
+        "TypeScript",
+        "Testing",
+        "CI/CD"
+      ],
+      "source": "API",
+      "progress": 78,
+      "slaMin": 40,
+      "elapsedMin": 22,
+      "desc": "Cập nhật selector và bổ sung ca kiểm thử xác thực OTP thất bại.",
+      "routeReason": "Tự động · Khớp quy tắc [R-02] (Best Match nhóm Kỹ thuật).",
+      "steps": [
+        "Phân tích test lỗi",
+        "Cập nhật script",
+        "Chạy thử cục bộ",
+        "Đính kèm báo cáo"
+      ]
+    },
+    {
+      "id": "TSK-1047",
+      "title": "Trả lời yêu cầu hoàn tiền đơn #DH-88412",
+      "category": "support",
+      "priority": "critical",
+      "status": "failed",
+      "agentId": "AGT-04",
+      "skills": [
+        "Tiếng Việt",
+        "CRM",
+        "Chính sách"
+      ],
+      "source": "Chat",
+      "progress": 35,
+      "slaMin": 20,
+      "elapsedMin": 16,
+      "desc": "Lỗi gọi cổng CRM khi kiểm tra trạng thái hoàn tiền. Cần thử lại hoặc chuyển agent khác.",
+      "routeReason": "Tự động · Khớp quy tắc [R-01] (SLA First).",
+      "steps": [
+        "Xác minh mã đơn",
+        "Truy vấn CRM",
+        "Soạn phản hồi",
+        "Đóng yêu cầu"
+      ]
+    },
+    {
+      "id": "TSK-1048",
+      "title": "Tóm tắt biên bản họp vận hành thứ Hai",
+      "category": "content",
+      "priority": "low",
+      "status": "completed",
+      "agentId": "AGT-07",
+      "skills": [
+        "Tiếng Việt",
+        "Tóm tắt"
+      ],
+      "source": "Schedule",
+      "progress": 100,
+      "slaMin": 60,
+      "elapsedMin": 14,
+      "desc": "Rút gọn thành 5 đầu việc chính kèm người phụ trách và hạn xử lý.",
+      "routeReason": "Tự động · Khớp quy tắc [R-05] (Cân bằng tải toàn cục).",
+      "steps": [
+        "Chuyển văn bản thô",
+        "Trích xuất hành động",
+        "Định dạng biên bản",
+        "Gửi nhóm điều phối"
+      ]
+    },
+    {
+      "id": "TSK-1049",
+      "title": "Rà soát câu truy vấn báo cáo tồn kho chậm",
+      "category": "analytics",
+      "priority": "high",
+      "status": "queued",
+      "agentId": null,
+      "skills": [
+        "SQL",
+        "Python"
+      ],
+      "source": "API",
+      "progress": 0,
+      "slaMin": 35,
+      "elapsedMin": 6,
+      "desc": "Báo cáo kho miền Nam mất >18s để tải. Cần đề xuất index và tối ưu JOIN.",
+      "routeReason": "Chưa phân công.",
+      "steps": [
+        "Đọc execution plan",
+        "Tìm nút thắt JOIN",
+        "Đề xuất chỉ mục",
+        "Ước lượng cải thiện"
+      ]
+    },
+    {
+      "id": "TSK-1050",
+      "title": "Tối ưu bộ prompt phân loại ý định chat",
+      "category": "review",
+      "priority": "normal",
+      "status": "completed",
+      "agentId": "AGT-08",
+      "skills": [
+        "Testing",
+        "Tiếng Việt"
+      ],
+      "source": "Manual",
+      "progress": 100,
+      "slaMin": 90,
+      "elapsedMin": 34,
+      "desc": "Nâng độ chính xác phân loại 12 ý định phổ biến từ 88% lên 95%.",
+      "routeReason": "Thủ công · Phân công trực tiếp.",
+      "steps": [
+        "Lấy mẫu lỗi",
+        "Tinh chỉnh hướng dẫn",
+        "Chạy eval 200 mẫu",
+        "Phê duyệt phiên bản mới"
+      ]
+    },
+    {
+      "id": "TSK-1051",
+      "title": "Tạo phản hồi mẫu cho khách hàng doanh nghiệp",
+      "category": "support",
+      "priority": "low",
+      "status": "completed",
+      "agentId": "AGT-03",
+      "skills": [
+        "Tiếng Việt",
+        "Soạn thảo",
+        "CRM"
+      ],
+      "source": "Manual",
+      "progress": 100,
+      "slaMin": 90,
+      "elapsedMin": 18,
+      "desc": "Bộ 6 mẫu phản hồi nâng cấp gói dịch vụ và gia hạn hợp đồng.",
+      "routeReason": "Tự động · Khớp quy tắc [R-03].",
+      "steps": [
+        "Phân tích kịch bản",
+        "Soạn thảo mẫu",
+        "Rà soát giọng điệu",
+        "Lưu thư viện"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "time": "00:29:44",
+      "type": "auto",
+      "text": "TSK-1042 được định tuyến tự động tới Support-VN1 (quy tắc R-03: Round-Robin)."
+    },
+    {
+      "time": "00:28:12",
+      "type": "manual",
+      "text": "Quản trị viên phân công thủ công TSK-1044 tới Reviewer-QA để kiểm duyệt pháp lý."
+    },
+    {
+      "time": "00:26:05",
+      "type": "system",
+      "text": "AGT-06 (Analyst-02) chuyển sang trạng thái Tạm nghỉ — tạm loại khỏi luồng tự động."
+    },
+    {
+      "time": "00:24:19",
+      "type": "auto",
+      "text": "TSK-1043 được định tuyến tự động tới Analyst-01 (quy tắc R-04: Ít tải nhất)."
+    },
+    {
+      "time": "00:21:50",
+      "type": "system",
+      "text": "TSK-1047 gặp lỗi kết nối CRM sau 35% tiến độ — đánh dấu cần xử lý lại."
+    },
+    {
+      "time": "00:19:03",
+      "type": "auto",
+      "text": "TSK-1046 được định tuyến tự động tới Coder-Beta (quy tắc R-02: Khớp kỹ năng 100%)."
+    }
+  ]
+}
