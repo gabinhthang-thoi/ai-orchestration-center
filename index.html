@@ -336,6 +336,11 @@
           <span class="w-2 h-2 rounded-full" style="background-color: var(--success);"></span>
           <span>GitHub Issues</span>
         </a>
+        <button id="btn-pull-issues-quick" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5" title="Kéo GitHub Issues thật về hàng chờ tác vụ (2 chiều)">
+          <span id="ql-issues-sync-dot" class="w-2 h-2 rounded-full" style="background-color: var(--muted-foreground);"></span>
+          <span>Kéo Issues</span>
+          <span id="ql-issues-count" class="tabular-nums text-[11px] font-semibold text-[var(--muted-foreground)]">0</span>
+        </button>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="btn-new-real-task" type="button" class="badge-primary hover:opacity-90 rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-opacity">
@@ -676,6 +681,10 @@
           <input id="nt-is-real" type="checkbox" class="rounded" />
           <span><strong>Đánh dấu là tác vụ thật</strong> (không bị vòng lặp Mô phỏng tự chạy/ghi đè)</span>
         </label>
+        <label class="flex items-center gap-2 surface-subtle rounded-lg px-3 py-2 cursor-pointer text-xs">
+          <input id="nt-create-issue" type="checkbox" class="rounded" />
+          <span><strong>Tạo luôn GitHub Issue thật</strong> trên repo (cần Fine-grained Token có quyền <em>Issues: Read and write</em>)</span>
+        </label>
         <div>
           <label for="nt-assign" class="block text-xs text-[var(--muted-foreground)] mb-1">Phân công ban đầu</label>
           <select id="nt-assign" class="input-control w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm">
@@ -863,6 +872,40 @@
             <button id="btn-gh-pull" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium">Kéo từ GitHub</button>
             <button id="btn-gh-push" type="button" class="btn-primary rounded-lg px-3 py-1.5 text-xs font-medium">Đẩy lên GitHub</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Section 3: 2-Way GitHub Issues Queue Sync -->
+      <div class="space-y-2.5 border-t border-[var(--border)] pt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">3. Đồng bộ GitHub Issues 2 chiều (Hàng chờ thật)</h3>
+          <span id="issues-sync-badge" class="badge-neutral rounded-full px-2 py-0.5 text-[11px] font-medium">Chưa đồng bộ</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <label class="flex items-center gap-2 surface-subtle rounded-lg px-2.5 py-2 cursor-pointer">
+            <input id="gh-issues-auto-load" type="checkbox" checked class="rounded" />
+            <span>Tự kéo Issues khi mở trang</span>
+          </label>
+          <label class="flex items-center gap-2 surface-subtle rounded-lg px-2.5 py-2 cursor-pointer">
+            <input id="gh-issues-two-way" type="checkbox" checked class="rounded" />
+            <span>Đồng bộ ngược 2 chiều (đóng/mở &amp; bình luận)</span>
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <label for="gh-issues-poll" class="text-[var(--muted-foreground)]">Tự động kéo định kỳ:</label>
+            <select id="gh-issues-poll" class="input-control rounded-lg px-2.5 py-1 text-xs">
+              <option value="0">Tắt (chỉ kéo khi mở trang / bấm nút)</option>
+              <option value="60">Mỗi 1 phút (nên có Token)</option>
+              <option value="120">Mỗi 2 phút</option>
+              <option value="300">Mỗi 5 phút (an toàn không cần Token)</option>
+            </select>
+          </div>
+          <button id="btn-gh-pull-issues" type="button" class="btn-primary rounded-lg px-3 py-1.5 text-xs font-medium">Kéo Issues ngay</button>
+        </div>
+        <div class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+          Đọc Issues trên repo <strong>Public</strong> không cần token. Để ghi ngược 2 chiều (tạo Issue, bình luận kết quả Claude, đóng/mở lại Issue), hãy cấp thêm quyền <em>Issues: Read and write</em> cho Fine-grained Token ở mục 2.
+          <div id="issues-sync-summary" class="mt-1 text-[var(--foreground)] font-medium">Chưa có GitHub Issue nào được kéo về.</div>
         </div>
       </div>
 
@@ -1713,6 +1756,7 @@
                   <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                     <span class="font-mono text-xs text-[var(--muted-foreground)] tabular-nums">${esc(t.id)}</span>
                     ${t.isReal ? `<span class="badge-success text-[11px] px-1.5 py-0.5 rounded-full font-medium">Thật</span>` : ''}
+                    ${t.ghIssueNumber && safeHttpUrl(t.ghIssueUrl) ? `<a href="${esc(safeHttpUrl(t.ghIssueUrl))}" target="_blank" rel="noopener noreferrer" data-stop-row="true" class="badge-primary text-[11px] px-1.5 py-0.5 rounded-full font-medium hover:opacity-85">#${esc(String(t.ghIssueNumber))} ↗</a>` : ''}
                     ${t.targetTool ? `<span class="badge-chart-2 text-[11px] px-1.5 py-0.5 rounded-full font-medium">${esc(TARGET_TOOL_LABEL[t.targetTool] || t.targetTool)}</span>` : ''}
                     <span class="text-xs text-[var(--muted-foreground)]">· ${esc(cm.label)}</span>
                   </div>
@@ -1849,7 +1893,7 @@
                   Sao chép Prompt
                 </button>
                 <button type="button" class="btn-handoff-issue btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium" data-task-id="${task.id}">
-                  Tạo GitHub Issue ↗
+                  ${task.ghIssueNumber ? `Mở Issue #${esc(String(task.ghIssueNumber))} ↗` : 'Đẩy thành Issue ↗'}
                 </button>
               </div>
               <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
@@ -1896,6 +1940,16 @@
               <button type="button" class="btn-save-result btn-secondary w-full rounded-lg py-1.5 text-xs font-medium" data-prefix="${isMobile ? 'm-' : 'd-'}" data-task-id="${task.id}">
                 Lưu kết quả bàn giao
               </button>
+              ${task.ghIssueNumber ? `
+                <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                  <button type="button" class="btn-issue-comment btn-secondary rounded-lg px-2 py-1.5 text-xs font-medium" data-prefix="${isMobile ? 'm-' : 'd-'}" data-task-id="${task.id}">
+                    Bình luận lên #${esc(String(task.ghIssueNumber))}
+                  </button>
+                  <button type="button" class="btn-issue-toggle-state btn-secondary rounded-lg px-2 py-1.5 text-xs font-medium" data-task-id="${task.id}">
+                    ${task.ghIssueState === 'closed' ? `Mở lại #${esc(String(task.ghIssueNumber))}` : `Đóng #${esc(String(task.ghIssueNumber))}`}
+                  </button>
+                </div>
+              ` : ''}
             </div>
 
             <div class="space-y-2 border-t border-[var(--border)] pt-3">
@@ -2288,6 +2342,9 @@
             if (ag) ag.completedToday++;
             addLog('system', `${task.id} đã hoàn thành${ag ? ` bởi ${ag.name}` : ''}.`);
             showToast(`Đã hoàn thành ${task.id}`, 'success');
+            if (task.ghIssueNumber && shouldAutoTwoWaySync()) {
+              setGithubIssueState(task, 'closed', true);
+            }
           } else if (act === 'requeue') {
             assignTaskManual(task, '', '');
             return;
@@ -2296,6 +2353,9 @@
             task.agentId = null;
             task.progress = 0;
             addLog('manual', `Mở lại ${task.id} và đưa vào hàng chờ.`);
+            if (task.ghIssueNumber && shouldAutoTwoWaySync()) {
+              setGithubIssueState(task, 'open', true);
+            }
           }
           renderAll();
           return;
@@ -2358,6 +2418,15 @@
         if (handoffIssueBtn) {
           const task = state.tasks.find(t => t.id === handoffIssueBtn.dataset.taskId);
           if (!task) return;
+          if (task.ghIssueNumber && safeHttpUrl(task.ghIssueUrl)) {
+            window.open(safeHttpUrl(task.ghIssueUrl), '_blank', 'noopener,noreferrer');
+            return;
+          }
+          const cfg = getGithubConfigSafe();
+          if (cfg.repo && cfg.token) {
+            createGithubIssueFromTask(task);
+            return;
+          }
           const ag = task.agentId ? getAgentById(task.agentId) : null;
           const repoSlug = getConfiguredRepoSlug();
           const title = `[${task.id}] ${task.title}`;
@@ -2384,7 +2453,40 @@
           task.isReal = true;
           addLog('manual', `Đã lưu kết quả bàn giao cho ${task.id}${urlVal ? ' (kèm link)' : ''}.`);
           renderAll();
-          showToast(`Đã lưu kết quả cho ${task.id} (bấm Đẩy lên GitHub để chia sẻ)`, 'success');
+          showToast(`Đã lưu kết quả cho ${task.id}`, 'success');
+          if (task.ghIssueNumber && shouldAutoTwoWaySync() && (urlVal || noteVal)) {
+            const parts = ['### Cập nhật kết quả bàn giao từ Trung tâm Điều phối AI'];
+            if (urlVal) parts.push(`- **Link kết quả:** ${urlVal}`);
+            if (noteVal) parts.push('', noteVal);
+            postGithubIssueComment(task, parts.join('\n'), true);
+          }
+          return;
+        }
+        const issueCommentBtn = e.target.closest('.btn-issue-comment');
+        if (issueCommentBtn) {
+          const prefix = issueCommentBtn.dataset.prefix;
+          const task = state.tasks.find(t => t.id === issueCommentBtn.dataset.taskId);
+          if (!task || !task.ghIssueNumber) return;
+          const urlVal = (document.getElementById(`${prefix}result-url`)?.value || task.resultUrl || '').trim();
+          const noteVal = (document.getElementById(`${prefix}result-note`)?.value || task.resultNote || '').trim();
+          if (!urlVal && !noteVal) {
+            showToast('Hãy nhập link hoặc tóm tắt kết quả trước khi bình luận lên Issue', 'warning');
+            return;
+          }
+          task.resultUrl = urlVal;
+          task.resultNote = noteVal;
+          const parts = ['### Cập nhật kết quả từ Trung tâm Điều phối AI'];
+          if (urlVal) parts.push(`- **Link kết quả:** ${urlVal}`);
+          if (noteVal) parts.push('', noteVal);
+          postGithubIssueComment(task, parts.join('\n'), false);
+          return;
+        }
+        const issueToggleBtn = e.target.closest('.btn-issue-toggle-state');
+        if (issueToggleBtn) {
+          const task = state.tasks.find(t => t.id === issueToggleBtn.dataset.taskId);
+          if (!task || !task.ghIssueNumber) return;
+          const nextState = task.ghIssueState === 'closed' ? 'open' : 'closed';
+          setGithubIssueState(task, nextState, false);
           return;
         }
       }
@@ -2513,7 +2615,8 @@
         const skills = skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : CATEGORY_META[category].defaultSkills.slice(0, 2);
         const source = document.getElementById('nt-source').value;
         const targetTool = document.getElementById('nt-target').value || 'claude';
-        const isReal = !!document.getElementById('nt-is-real').checked;
+        const wantIssue = !!document.getElementById('nt-create-issue').checked;
+        const isReal = !!document.getElementById('nt-is-real').checked || wantIssue;
         const refUrlRaw = (document.getElementById('nt-url').value || '').trim();
         if (refUrlRaw && !safeHttpUrl(refUrlRaw)) {
           showToast('Link tham chiếu phải bắt đầu bằng http:// hoặc https://', 'warning');
@@ -2548,6 +2651,10 @@
         } else {
           addLog('system', `Đã tạo ${newTask.id} và giữ tại hàng chờ.`);
           showToast(`Đã thêm ${newTask.id} vào hàng chờ`, 'success');
+        }
+
+        if (wantIssue) {
+          createGithubIssueFromTask(newTask);
         }
 
         e.target.reset();
@@ -3554,27 +3661,450 @@
         renderAll();
         showToast(
           markComplete
-            ? `Đã lưu & hoàn thành ${task.id} (bấm Đẩy lên GitHub để đồng bộ)`
+            ? `Đã lưu & hoàn thành ${task.id}`
             : `Đã lưu kết quả Claude vào ${task.id}`,
           'success'
         );
+        if (task.ghIssueNumber && shouldAutoTwoWaySync()) {
+          const commentText = `### Phản hồi từ Claude API (${getSelectedClaudeModel()})\n\n${capiLastOutput}`;
+          postGithubIssueComment(task, commentText, true).then(() => {
+            if (markComplete) setGithubIssueState(task, 'closed', true);
+          });
+        }
         closeClaudeApiModal();
       }
 
       btnCapiSaveResult.addEventListener('click', () => saveClaudeOutputToTask(false));
       btnCapiSaveComplete.addEventListener('click', () => saveClaudeOutputToTask(true));
 
+      // ---------- 2-Way GitHub Issues Queue Sync ----------
+      const ISSUES_SYNC_KEY = 'agent_orchestration_issues_sync_v1';
+      const ghIssuesAutoLoadEl = document.getElementById('gh-issues-auto-load');
+      const ghIssuesTwoWayEl = document.getElementById('gh-issues-two-way');
+      const ghIssuesPollEl = document.getElementById('gh-issues-poll');
+      const btnPullIssuesQuick = document.getElementById('btn-pull-issues-quick');
+      const btnPullIssuesModal = document.getElementById('btn-gh-pull-issues');
+      const qlIssuesSyncDot = document.getElementById('ql-issues-sync-dot');
+      const qlIssuesCount = document.getElementById('ql-issues-count');
+      const issuesSyncBadge = document.getElementById('issues-sync-badge');
+      const issuesSyncSummary = document.getElementById('issues-sync-summary');
+
+      let issuesPollTimer = null;
+      let issuesSyncBusy = false;
+      const issuesSyncPrefs = {
+        autoLoad: true,
+        twoWay: true,
+        pollSec: 0,
+        lastSyncedAt: null
+      };
+
+      function loadIssuesSyncPrefs() {
+        try {
+          const raw = localStorage.getItem(ISSUES_SYNC_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (typeof p.autoLoad === 'boolean') issuesSyncPrefs.autoLoad = p.autoLoad;
+            if (typeof p.twoWay === 'boolean') issuesSyncPrefs.twoWay = p.twoWay;
+            if (typeof p.pollSec === 'number') issuesSyncPrefs.pollSec = p.pollSec;
+            if (typeof p.lastSyncedAt === 'string') issuesSyncPrefs.lastSyncedAt = p.lastSyncedAt;
+          }
+        } catch (err) {}
+        if (ghIssuesAutoLoadEl) ghIssuesAutoLoadEl.checked = issuesSyncPrefs.autoLoad;
+        if (ghIssuesTwoWayEl) ghIssuesTwoWayEl.checked = issuesSyncPrefs.twoWay;
+        if (ghIssuesPollEl) ghIssuesPollEl.value = String(issuesSyncPrefs.pollSec || 0);
+      }
+
+      function saveIssuesSyncPrefs() {
+        issuesSyncPrefs.autoLoad = !!(ghIssuesAutoLoadEl && ghIssuesAutoLoadEl.checked);
+        issuesSyncPrefs.twoWay = !!(ghIssuesTwoWayEl && ghIssuesTwoWayEl.checked);
+        issuesSyncPrefs.pollSec = parseInt(ghIssuesPollEl ? ghIssuesPollEl.value : '0', 10) || 0;
+        try {
+          localStorage.setItem(ISSUES_SYNC_KEY, JSON.stringify(issuesSyncPrefs));
+        } catch (err) {}
+        scheduleIssuesPoll();
+        updateIssuesSyncUI();
+      }
+
+      function getGithubConfigSafe() {
+        try {
+          const raw = localStorage.getItem(GITHUB_CFG_KEY);
+          const saved = raw ? JSON.parse(raw) : {};
+          const repoFromInput = (ghRepoInput ? ghRepoInput.value.trim() : '');
+          const repo = (repoFromInput || saved.repo || inferGithubRepoFromLocation() || 'gabinhthang-thoi/ai-orchestration-center')
+            .replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+          const token = (ghTokenInput ? ghTokenInput.value.trim() : '') || (saved.token || '');
+          const branch = (ghBranchInput ? ghBranchInput.value.trim() : '') || (saved.branch || 'main');
+          return { repo, token, branch };
+        } catch (err) {
+          return { repo: getConfiguredRepoSlug(), token: '', branch: 'main' };
+        }
+      }
+
+      function shouldAutoTwoWaySync() {
+        const cfg = getGithubConfigSafe();
+        return !!(issuesSyncPrefs.twoWay && cfg.repo && cfg.token);
+      }
+
+      function updateIssuesSyncUI() {
+        const linkedCount = state.tasks.filter(t => !!t.ghIssueNumber).length;
+        const openLinked = state.tasks.filter(t => t.ghIssueNumber && t.ghIssueState !== 'closed').length;
+        if (qlIssuesCount) qlIssuesCount.textContent = String(linkedCount);
+        if (qlIssuesSyncDot) {
+          qlIssuesSyncDot.style.backgroundColor = issuesSyncBusy
+            ? 'var(--warning)'
+            : (linkedCount > 0 ? 'var(--success)' : 'var(--muted-foreground)');
+        }
+        if (issuesSyncBadge) {
+          if (issuesSyncBusy) {
+            issuesSyncBadge.className = 'badge-warning rounded-full px-2 py-0.5 text-[11px] font-medium';
+            issuesSyncBadge.textContent = 'Đang đồng bộ...';
+          } else if (issuesSyncPrefs.lastSyncedAt) {
+            issuesSyncBadge.className = 'badge-success rounded-full px-2 py-0.5 text-[11px] font-medium';
+            issuesSyncBadge.textContent = `${openLinked} mở / ${linkedCount} Issue`;
+          } else {
+            issuesSyncBadge.className = 'badge-neutral rounded-full px-2 py-0.5 text-[11px] font-medium';
+            issuesSyncBadge.textContent = 'Chưa đồng bộ';
+          }
+        }
+        if (issuesSyncSummary) {
+          if (issuesSyncPrefs.lastSyncedAt) {
+            issuesSyncSummary.textContent = `Đang gắn ${linkedCount} GitHub Issue (${openLinked} đang mở) · Lần kéo gần nhất: ${formatSyncTime(issuesSyncPrefs.lastSyncedAt)}.`;
+          } else {
+            issuesSyncSummary.textContent = 'Chưa có GitHub Issue nào được kéo về.';
+          }
+        }
+      }
+
+      function mapIssueLabelsToMeta(issue) {
+        const labels = Array.isArray(issue.labels)
+          ? issue.labels.map(l => (typeof l === 'string' ? l : (l && l.name) || '')).filter(Boolean)
+          : [];
+        const lower = labels.map(l => l.toLowerCase());
+
+        let category = 'code';
+        if (lower.some(l => /(support|help|question|khach|ticket)/.test(l))) category = 'support';
+        else if (lower.some(l => /(data|analytics|sql|report|bao-cao|bi)/.test(l))) category = 'analytics';
+        else if (lower.some(l => /(doc|docs|content|guide|tai-lieu|writing)/.test(l))) category = 'content';
+        else if (lower.some(l => /(review|qa|security|audit|policy|kiem-duyet)/.test(l))) category = 'review';
+
+        let priority = 'normal';
+        if (lower.some(l => /(critical|urgent|p0|sev0|khan)/.test(l))) priority = 'critical';
+        else if (lower.some(l => /(high|p1|sev1|cao|important)/.test(l))) priority = 'high';
+        else if (lower.some(l => /(low|p3|minor|thap)/.test(l))) priority = 'low';
+
+        let targetTool = 'both';
+        if (lower.some(l => /claude/.test(l)) && !lower.some(l => /antigravity/.test(l))) targetTool = 'claude';
+        else if (lower.some(l => /antigravity/.test(l)) && !lower.some(l => /claude/.test(l))) targetTool = 'antigravity';
+        else if (lower.some(l => /(github|ci|pr|code)/.test(l))) targetTool = 'github';
+
+        let status = issue.state === 'closed' ? 'completed' : 'queued';
+        if (issue.state !== 'closed') {
+          if (lower.some(l => /(review|needs-review|pending-review)/.test(l))) status = 'needs_review';
+          else if (lower.some(l => /(in-progress|doing|running|wip)/.test(l))) status = 'running';
+        }
+
+        const skills = labels.length > 0
+          ? labels.slice(0, 4)
+          : CATEGORY_META[category].defaultSkills.slice(0, 2);
+
+        return { category, priority, targetTool, status, skills, labels };
+      }
+
+      async function pullGithubIssues(silent) {
+        if (issuesSyncBusy) return false;
+        const cfg = getGithubConfigSafe();
+        if (!cfg.repo || !cfg.repo.includes('/')) {
+          if (!silent) showToast('Vui lòng nhập owner/repo trong Đồng bộ & Chia sẻ', 'warning');
+          return false;
+        }
+        issuesSyncBusy = true;
+        updateIssuesSyncUI();
+        if (!silent && !syncModal.classList.contains('hidden')) {
+          showSyncFeedback(`Đang kéo GitHub Issues từ ${cfg.repo}...`, 'info');
+        }
+        try {
+          const url = `https://api.github.com/repos/${cfg.repo}/issues?state=all&per_page=50&sort=updated&direction=desc&t=${Date.now()}`;
+          const res = await fetch(url, {
+            headers: buildGithubHeaders(cfg.token),
+            cache: 'no-store'
+          });
+          if (res.status === 404) {
+            throw new Error(`Không tìm thấy repo ${cfg.repo} hoặc repo là Private (cần Token có quyền Issues: Read).`);
+          }
+          if (res.status === 401 || res.status === 403) {
+            const msg = res.status === 403
+              ? 'Bị giới hạn tốc độ API hoặc Token thiếu quyền Issues: Read (HTTP 403).'
+              : 'GitHub Token không hợp lệ (HTTP 401).';
+            throw new Error(msg);
+          }
+          if (!res.ok) {
+            throw new Error(`GitHub Issues API trả về HTTP ${res.status}.`);
+          }
+          const rawItems = await res.json();
+          const issues = Array.isArray(rawItems) ? rawItems.filter(it => it && !it.pull_request) : [];
+          let added = 0;
+          let updated = 0;
+
+          // Sort ascending by updated_at so newest issues end up at top when unshifted
+          issues.sort((a, b) => new Date(a.updated_at || 0) - new Date(b.updated_at || 0));
+
+          issues.forEach(issue => {
+            const mapped = mapIssueLabelsToMeta(issue);
+            const existing = state.tasks.find(t => t.ghIssueNumber === issue.number || t.id === `GH-${issue.number}`);
+            const bodyText = (issue.body || '').trim() || 'Issue từ GitHub (chưa có mô tả chi tiết).';
+            const trimmedDesc = bodyText.length > 1500 ? bodyText.slice(0, 1500) + '…' : bodyText;
+
+            if (existing) {
+              const prevSig = JSON.stringify([existing.title, existing.desc, existing.ghIssueState, existing.priority]);
+              existing.ghIssueNumber = issue.number;
+              existing.ghIssueUrl = issue.html_url;
+              existing.ghIssueState = issue.state;
+              existing.ghUpdatedAt = issue.updated_at;
+              existing.isReal = true;
+              existing.source = 'GitHub';
+              existing.title = issue.title;
+              existing.desc = trimmedDesc;
+              if (!safeHttpUrl(existing.refUrl)) existing.refUrl = issue.html_url;
+              if (mapped.labels.length > 0) existing.skills = mapped.skills;
+              if (issue.state === 'closed' && existing.status !== 'completed') {
+                existing.status = 'completed';
+                existing.progress = 100;
+              } else if (issue.state === 'open' && existing.status === 'completed') {
+                existing.status = 'queued';
+                existing.progress = 0;
+              }
+              const nextSig = JSON.stringify([existing.title, existing.desc, existing.ghIssueState, existing.priority]);
+              if (prevSig !== nextSig) updated++;
+            } else {
+              const newTask = {
+                id: `GH-${issue.number}`,
+                title: issue.title,
+                category: mapped.category,
+                priority: mapped.priority,
+                status: mapped.status,
+                agentId: null,
+                skills: mapped.skills,
+                source: 'GitHub',
+                targetTool: mapped.targetTool,
+                isReal: true,
+                ghIssueNumber: issue.number,
+                ghIssueUrl: issue.html_url,
+                ghIssueState: issue.state,
+                ghUpdatedAt: issue.updated_at,
+                refUrl: issue.html_url,
+                resultUrl: '',
+                resultNote: '',
+                progress: issue.state === 'closed' ? 100 : 0,
+                slaMin: mapped.priority === 'critical' ? 15 : 60,
+                elapsedMin: 0,
+                desc: trimmedDesc,
+                routeReason: `Tự động kéo từ GitHub Issue #${issue.number} (${cfg.repo}).`,
+                steps: [
+                  `Đọc & phân tích Issue #${issue.number}`,
+                  'Giao cho Claude / Antigravity xử lý',
+                  'Lưu kết quả & bình luận ngược lên Issue',
+                  'Hoàn thành & đóng Issue'
+                ]
+              };
+              state.tasks.unshift(newTask);
+              added++;
+            }
+          });
+
+          issuesSyncPrefs.lastSyncedAt = new Date().toISOString();
+          try {
+            localStorage.setItem(ISSUES_SYNC_KEY, JSON.stringify(issuesSyncPrefs));
+          } catch (err) {}
+
+          if (added > 0 || updated > 0 || !silent) {
+            addLog('system', `Đồng bộ GitHub Issues (${cfg.repo}): ${issues.length} issue (${added} mới, ${updated} cập nhật).`);
+          }
+          renderAll();
+          updateIssuesSyncUI();
+          const msg = `Đã đồng bộ ${issues.length} GitHub Issue (${added} mới, ${updated} cập nhật) từ ${cfg.repo}.`;
+          if (!silent) {
+            showToast(msg, 'success');
+            if (!syncModal.classList.contains('hidden')) showSyncFeedback(msg, 'success');
+          } else if (added > 0) {
+            showToast(`Có ${added} GitHub Issue mới trong hàng chờ!`, 'success');
+          }
+          return true;
+        } catch (err) {
+          if (!silent) {
+            showToast(`Lỗi kéo GitHub Issues: ${err.message}`, 'error');
+            if (!syncModal.classList.contains('hidden')) showSyncFeedback(`Lỗi kéo GitHub Issues: ${err.message}`, 'error');
+          }
+          return false;
+        } finally {
+          issuesSyncBusy = false;
+          updateIssuesSyncUI();
+        }
+      }
+
+      async function createGithubIssueFromTask(task) {
+        const cfg = getGithubConfigSafe();
+        if (!cfg.repo || !cfg.repo.includes('/')) {
+          showToast('Chưa cấu hình owner/repo trong Đồng bộ & Chia sẻ', 'warning');
+          return null;
+        }
+        if (!cfg.token) {
+          showToast('Cần Fine-grained Token (quyền Issues: Read and write) để tạo Issue tự động qua API', 'warning');
+          return null;
+        }
+        const ag = task.agentId ? getAgentById(task.agentId) : null;
+        const body = generateTaskPrompt(task, ag);
+        try {
+          const res = await fetch(`https://api.github.com/repos/${cfg.repo}/issues`, {
+            method: 'POST',
+            headers: {
+              ...buildGithubHeaders(cfg.token),
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              title: task.title,
+              body
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401 || res.status === 403) {
+            throw new Error(`Token thiếu quyền Issues: Read and write (HTTP ${res.status}).`);
+          }
+          if (!res.ok) {
+            throw new Error(data.message || `HTTP ${res.status}`);
+          }
+          task.ghIssueNumber = data.number;
+          task.ghIssueUrl = data.html_url;
+          task.ghIssueState = data.state || 'open';
+          task.ghUpdatedAt = data.updated_at || new Date().toISOString();
+          task.isReal = true;
+          task.source = 'GitHub';
+          if (!safeHttpUrl(task.refUrl)) task.refUrl = data.html_url;
+          addLog('manual', `Đã tạo GitHub Issue #${data.number} liên kết với ${task.id}.`);
+          renderAll();
+          updateIssuesSyncUI();
+          showToast(`Đã tạo GitHub Issue #${data.number}!`, 'success');
+          return data;
+        } catch (err) {
+          showToast(`Không tạo được Issue: ${err.message}`, 'error');
+          return null;
+        }
+      }
+
+      async function postGithubIssueComment(task, commentBody, silentIfNoToken) {
+        const cfg = getGithubConfigSafe();
+        if (!cfg.repo || !task || !task.ghIssueNumber) return false;
+        if (!cfg.token) {
+          if (!silentIfNoToken) {
+            showToast('Cần nhập GitHub Token (quyền Issues: Read and write) trong Đồng bộ & Chia sẻ để bình luận lên Issue', 'warning');
+          }
+          return false;
+        }
+        try {
+          const res = await fetch(`https://api.github.com/repos/${cfg.repo}/issues/${task.ghIssueNumber}/comments`, {
+            method: 'POST',
+            headers: {
+              ...buildGithubHeaders(cfg.token),
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ body: commentBody })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401 || res.status === 403) {
+            throw new Error(`Token thiếu quyền Issues: Read and write (HTTP ${res.status}).`);
+          }
+          if (!res.ok) {
+            throw new Error(data.message || `HTTP ${res.status}`);
+          }
+          addLog('manual', `Đã bình luận kết quả lên GitHub Issue #${task.ghIssueNumber}.`);
+          showToast(`Đã bình luận kết quả lên Issue #${task.ghIssueNumber}!`, 'success');
+          return true;
+        } catch (err) {
+          showToast(`Lỗi bình luận lên Issue #${task.ghIssueNumber}: ${err.message}`, 'error');
+          return false;
+        }
+      }
+
+      async function setGithubIssueState(task, nextState, silentIfNoToken) {
+        const cfg = getGithubConfigSafe();
+        if (!cfg.repo || !task || !task.ghIssueNumber) return false;
+        if (!cfg.token) {
+          if (!silentIfNoToken) {
+            showToast('Cần nhập GitHub Token (quyền Issues: Read and write) trong Đồng bộ & Chia sẻ để đóng/mở Issue', 'warning');
+          }
+          return false;
+        }
+        try {
+          const res = await fetch(`https://api.github.com/repos/${cfg.repo}/issues/${task.ghIssueNumber}`, {
+            method: 'PATCH',
+            headers: {
+              ...buildGithubHeaders(cfg.token),
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ state: nextState })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401 || res.status === 403) {
+            throw new Error(`Token thiếu quyền Issues: Read and write (HTTP ${res.status}).`);
+          }
+          if (!res.ok) {
+            throw new Error(data.message || `HTTP ${res.status}`);
+          }
+          task.ghIssueState = data.state || nextState;
+          task.ghUpdatedAt = data.updated_at || new Date().toISOString();
+          if (task.ghIssueState === 'closed') {
+            task.status = 'completed';
+            task.progress = 100;
+          } else if (task.status === 'completed') {
+            task.status = 'queued';
+            task.progress = 0;
+          }
+          addLog('manual', `Đã ${nextState === 'closed' ? 'đóng' : 'mở lại'} GitHub Issue #${task.ghIssueNumber}.`);
+          renderAll();
+          updateIssuesSyncUI();
+          showToast(`Đã ${nextState === 'closed' ? 'đóng' : 'mở lại'} Issue #${task.ghIssueNumber} trên GitHub`, 'success');
+          return true;
+        } catch (err) {
+          showToast(`Lỗi cập nhật Issue #${task.ghIssueNumber}: ${err.message}`, 'error');
+          return false;
+        }
+      }
+
+      function scheduleIssuesPoll() {
+        if (issuesPollTimer) {
+          clearInterval(issuesPollTimer);
+          issuesPollTimer = null;
+        }
+        if (issuesSyncPrefs.pollSec > 0 && window.location.protocol !== 'file:') {
+          issuesPollTimer = setInterval(() => {
+            if (!document.hidden) pullGithubIssues(true);
+          }, issuesSyncPrefs.pollSec * 1000);
+        }
+      }
+
+      if (btnPullIssuesQuick) btnPullIssuesQuick.addEventListener('click', () => pullGithubIssues(false));
+      if (btnPullIssuesModal) btnPullIssuesModal.addEventListener('click', () => pullGithubIssues(false));
+      if (ghIssuesAutoLoadEl) ghIssuesAutoLoadEl.addEventListener('change', saveIssuesSyncPrefs);
+      if (ghIssuesTwoWayEl) ghIssuesTwoWayEl.addEventListener('change', saveIssuesSyncPrefs);
+      if (ghIssuesPollEl) ghIssuesPollEl.addEventListener('change', saveIssuesSyncPrefs);
+
       // Initial hydrate & render
       const hadLocalState = loadState();
       loadGithubConfig();
+      loadIssuesSyncPrefs();
       updateQuickLaunchLinks();
       updateClaudeApiStatusUI();
       syncHeaderControls();
       renderAll();
       renderSyncStatus();
+      updateIssuesSyncUI();
+      scheduleIssuesPoll();
       // If a new account/browser opens the hosted site with no local data yet, auto-load shared data/state.json
       if (!hadLocalState && window.location.protocol !== 'file:') {
-        pullRelativeStateJson(true);
+        pullRelativeStateJson(true).finally(() => {
+          if (issuesSyncPrefs.autoLoad) pullGithubIssues(true);
+        });
+      } else if (issuesSyncPrefs.autoLoad && window.location.protocol !== 'file:') {
+        pullGithubIssues(true);
       }
     })();
   </script>
