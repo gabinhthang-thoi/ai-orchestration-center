@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T18:20:23.865Z",
-  "updatedBy": "Khởi tạo từ agent_orchestration_center.html",
+  "updatedAt": "2027-01-02T07:20:53.474Z",
+  "updatedBy": "Thắng - Máy chính",
   "autoRoute": true,
   "simRunning": false,
-  "selectedTaskId": "TSK-1041",
+  "selectedTaskId": "TSK-1054",
   "roundRobinIdx": 0,
-  "nextTaskNum": 1052,
+  "nextTaskNum": 1055,
   "nextRuleNum": 6,
   "agents": [
     {
@@ -172,7 +172,7 @@
       "priority": "any",
       "strategy": "best_skill",
       "targetPool": "Kỹ thuật",
-      "matches": 31
+      "matches": 34
     },
     {
       "id": "R-03",
@@ -206,6 +206,93 @@
     }
   ],
   "tasks": [
+    {
+      "id": "TSK-1054",
+      "title": "Sổ tay ghi nhớ",
+      "category": "code",
+      "priority": "normal",
+      "status": "running",
+      "agentId": "AGT-01",
+      "skills": [
+        "Python",
+        "API"
+      ],
+      "source": "Manual",
+      "targetTool": "claude",
+      "isReal": true,
+      "refUrl": "",
+      "resultUrl": "",
+      "resultNote": "Đã xong API sổ tay ghi nhớ (Python + SQLite): thêm, xem, sửa, xóa, tìm kiếm; 2/2 kiểm thử đạt. Còn thiếu xác thực, mới chạy cục bộ. Phạm vi do AI giả định vì phiếu chưa mô tả chức năng.",
+      "progress": 8,
+      "slaMin": 45,
+      "elapsedMin": 0,
+      "desc": "Tác vụ mới được tạo từ trung tâm điều phối.",
+      "routeReason": "Tự động · Khớp quy tắc [R-02 (Tác vụ mã nguồn -> Khớp kỹ năng kỹ thuật)] · Chiến lược: Khớp kỹ năng cao nhất · Điểm phù hợp 77% (kỹ năng 100%, tải 2/4).",
+      "steps": [
+        "Tiếp nhận yêu cầu",
+        "Phân tích đầu vào",
+        "Thực thi xử lý",
+        "Xác minh kết quả"
+      ]
+    },
+    {
+      "id": "TSK-1053",
+      "title": "Sổ tay ghi nhớ",
+      "category": "code",
+      "priority": "normal",
+      "status": "running",
+      "agentId": "AGT-01",
+      "skills": [
+        "Python",
+        "API"
+      ],
+      "source": "Manual",
+      "targetTool": "claude",
+      "isReal": true,
+      "refUrl": "",
+      "resultUrl": "",
+      "resultNote": "",
+      "progress": 8,
+      "slaMin": 45,
+      "elapsedMin": 0,
+      "desc": "Tác vụ mới được tạo từ trung tâm điều phối.",
+      "routeReason": "Tự động · Khớp quy tắc [R-02 (Tác vụ mã nguồn -> Khớp kỹ năng kỹ thuật)] · Chiến lược: Khớp kỹ năng cao nhất · Điểm phù hợp 83% (kỹ năng 100%, tải 1/4).",
+      "steps": [
+        "Tiếp nhận yêu cầu",
+        "Phân tích đầu vào",
+        "Thực thi xử lý",
+        "Xác minh kết quả"
+      ]
+    },
+    {
+      "id": "TSK-1052",
+      "title": "Sổ tay ghi nhớ",
+      "category": "code",
+      "priority": "normal",
+      "status": "running",
+      "agentId": "AGT-01",
+      "skills": [
+        "Python",
+        "API"
+      ],
+      "source": "Manual",
+      "targetTool": "claude",
+      "isReal": true,
+      "refUrl": "",
+      "resultUrl": "",
+      "resultNote": "",
+      "progress": 8,
+      "slaMin": 45,
+      "elapsedMin": 0,
+      "desc": "Hãy viết giúp tôi một file index.html hoàn chỉnh để quản lý ghi chú cá nhân bằng tiếng Việt:\n- Các thông tin lưu vào ai sáng tạo cho tôi\n- Tự động lưu vào trình duyệt (localStorage) để tắt mở lại không mất dữ liệu.\n- Giao diện gọn đẹp, dùng được cả trên điện thoại.",
+      "routeReason": "Tự động · Khớp quy tắc [R-02 (Tác vụ mã nguồn -> Khớp kỹ năng kỹ thuật)] · Chiến lược: Khớp kỹ năng cao nhất · Điểm phù hợp 89% (kỹ năng 100%, tải 0/4).",
+      "steps": [
+        "Tiếp nhận yêu cầu",
+        "Phân tích đầu vào",
+        "Thực thi xử lý",
+        "Xác minh kết quả"
+      ]
+    },
     {
       "id": "TSK-1041",
       "title": "Sửa lỗi timeout webhook thanh toán",
@@ -479,6 +566,56 @@
     }
   ],
   "logs": [
+    {
+      "time": "14:20:31",
+      "type": "manual",
+      "text": "Đã lưu kết quả bàn giao cho TSK-1054."
+    },
+    {
+      "time": "14:18:28",
+      "type": "manual",
+      "text": "Đã lưu kết quả bàn giao cho TSK-1054."
+    },
+    {
+      "time": "14:15:37",
+      "type": "manual",
+      "text": "Đã lưu kết quả bàn giao cho TSK-1054."
+    },
+    {
+      "time": "14:15:33",
+      "type": "manual",
+      "text": "Đã lưu kết quả bàn giao cho TSK-1054."
+    },
+    {
+      "time": "14:15:11",
+      "type": "auto",
+      "text": "TSK-1054 → Coder-Alpha (R-02, Khớp kỹ năng cao nhất, 77%)."
+    },
+    {
+      "time": "13:57:00",
+      "type": "manual",
+      "text": "Đã gửi prompt tác vụ TSK-1053 sang Claude."
+    },
+    {
+      "time": "13:50:04",
+      "type": "manual",
+      "text": "Đã gửi prompt tác vụ TSK-1053 sang Claude."
+    },
+    {
+      "time": "12:24:26",
+      "type": "manual",
+      "text": "Đã gửi prompt tác vụ TSK-1053 sang Claude."
+    },
+    {
+      "time": "12:23:51",
+      "type": "auto",
+      "text": "TSK-1053 → Coder-Alpha (R-02, Khớp kỹ năng cao nhất, 83%)."
+    },
+    {
+      "time": "12:16:01",
+      "type": "auto",
+      "text": "TSK-1052 → Coder-Alpha (R-02, Khớp kỹ năng cao nhất, 89%)."
+    },
     {
       "time": "00:29:44",
       "type": "auto",
